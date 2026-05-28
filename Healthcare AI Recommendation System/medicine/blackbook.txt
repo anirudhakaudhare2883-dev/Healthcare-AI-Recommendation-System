@@ -1,0 +1,122 @@
+PROJECT TITLE: Personalized Medical Recommendation System with Machine Learning (Healthcare AI)
+SUBTITLE: Predictive Health, Automated Care
+
+--------------------------------------------------
+1. PROJECT META-INFORMATION (FOR TITLE PAGE & ACKNOWLEDGEMENT)
+--------------------------------------------------
+- Developed By: Anirudha Sanjay Kaudhare
+- Course: M.Sc. Computer Science (Semester III)
+- Roll No: 332
+- College: Guru Nanak Khalsa College, Mumbai
+- Guidance Under: Dr. Jasmeet Kaur Ghai (Department of Computer Science)
+- Academic Year: 2025-2026
+
+--------------------------------------------------
+2. ABSTRACT / RESEARCH VISION
+--------------------------------------------------
+Developed as a Sem-III Research Project for Computer Science, this system aims to act as a complete healthcare companion. By leveraging Supervised Machine Learning models (such as SVM and Random Forest), the engine maps user-reported symptoms to disease classifications with high accuracy. Beyond simple diagnosis, it provides simultaneous holistic self-care outputs. The application is a secure, privacy-focused web platform that integrates a symptom-to-recommendation ML engine with intelligent multi-agent conversational AI and dynamic content retrieval via external APIs.
+
+--------------------------------------------------
+3. CORE OBJECTIVES & FEATURES (FOR INTRODUCTION CHAPTER)
+--------------------------------------------------
+- 5-Point Recommendation System: Simultaneous output of Disease Prediction, Precautions, Medicines, Diet Plans, and Exercise routines.
+- Interactive Symptom Questionnaire: A dynamic decision-tree-like UI that queries users based on body systems (respiratory, digestive, neurological) to narrow down diagnoses accurately before final prediction.
+- AI Chatbot Assistant (Llama 3.3 / Google Gemini): An intelligent medical conversational agent powered by Large Language Models (LLM) utilizing a unique Multi-Agent Orchestrator prompting technique (Diagnosis Agent, Pharmacy Agent, and Consultation Agent).
+- Google Cloud YouTube API Integration: Dynamic retrieval of highly relevant YouTube educational videos, outbreak news alerts, and lifestyle management guides.
+- Live Health News Feed / Blog: Real-time aggregation of RSS feeds from global medical authorities like WHO, CDC, NIH, and Medical Xpress.
+- High-Performance UI/UX: A legally compliant, clinical-grade dark-themed web interface featuring "Glassmorphism" design, 3D particle vortex animations (Three.js), seamless smooth-scrolling (Lenis), and precise micro-interactions.
+
+--------------------------------------------------
+4. TECHNOLOGIES & TOOLS USED (FOR SYSTEM ARCHITECTURE CHAPTER)
+--------------------------------------------------
+A. Frontend Layer:
+- HTML5, CSS3 (Custom variables, responsive grid, glassmorphism)
+- Bootstrap 5.3 (Component framework)
+- GSAP & ScrollTrigger (Advanced web animations)
+- Three.js (For the interactive neural canvas 3D interactive particle vortex)
+- Lenis (Smooth scrolling library)
+
+B. Backend Layer:
+- Python 3.10+
+- Flask (Micro web framework for routing and server-side logic)
+- RESTful APIs & SSE (Server-Sent Events) for real-time chatbot text streaming.
+
+C. Machine Learning & Data Layer:
+- Pandas & NumPy for data preprocessing and matrix manipulation
+- Scikit-Learn wrapper principles for symptom mapping
+- Knowledge Base: JSON caching for rapid retrieval of generated medical recommendations
+
+D. External APIs & Integrations:
+- Google Generative AI (Gemini Flash) / OpenRouter (Llama 3.3) for the conversational chatbot
+- Google Cloud Platform (GCP) - YouTube Data API v3 for context-aware medical videos
+- Wikipedia API for fetching medical syndrome summaries
+- Feedparser for parsing live external health news XML (RSS)
+
+--------------------------------------------------
+5. DATASET FOUNDATIONS (FOR METHODOLOGY / DATASET CHAPTER)
+--------------------------------------------------
+- Dataset File: Final_Augmented_dataset_Diseases_and_Symptoms.csv
+- Scope: Trained on large-scale healthcare datasets (over 100k+ structured records).
+- Preprocessing: Rigorous feature selection, handling boolean symptom columns vs categorical target labels ("prognosis").
+- Algorithm Design: Fallback algorithms calculate feature probabilities to determine the "best_question" to ask a user dynamically if their initial symptoms do not perfectly segment a single disease outcome.
+
+--------------------------------------------------
+6. PROJECT ARCHITECTURE / SYSTEM MODULES (FOR DESIGN CHAPTER)
+--------------------------------------------------
+1. Landing Module (/): Immersive animated introduction explaining platform capabilities.
+2. Prediction Engine (/predict): Multi-stage diagnostic flow:
+   - Stage 1: Ask user for primary body system affected (e.g., digestive, respiratory).
+   - Stage 2: Loop through algorithmic predictive questions based on dataset probabilities.
+   - Stage 3: Provide a holistic Dashboard showing disease confidence metric, Wikipedia description, precaution logic, and related YouTube recovery videos.
+3. Chatbot Module (/chatbot & /api/chat): A conversational UI utilizing a system prompt that forces the LLM to behave as a GroupChat of three doctors providing an Initial Diagnosis, Pharmacy Recommendations, and Final Consultation guidance.
+4. Live Blog Module (/blog & /api/news): Asynchronous fetching and caching of RSS health news articles with image extraction algorithms.
+5. Project Architecture & Developer Cards (/about, /developer, /contact).
+
+--------------------------------------------------
+7. SETUP & DEPLOYMENT INSTRUCTIONS (FOR IMPLEMENTATION CHAPTER)
+--------------------------------------------------
+- Platform: Cross-platform compatibility (Windows/Linux/Mac)
+- Steps:
+  1. Install Python 3.10+
+  2. Create a virtual environment: python -m venv .venv
+  3. Activate environment: .\.venv\Scripts\activate
+  4. Install dependencies: pip install -r requirements.txt
+  5. Set environment variables (GEMINI_API_KEY, YOUTUBE_API_KEY).
+  6. Run Flask Server: python main.py
+  7. Access via localhost:8080 or network IP.
+
+--------------------------------------------------
+8. SAFETY & COMPLIANCE (DISCLAIMERS FOR CONCLUSION / LIMITATIONS)
+--------------------------------------------------
+- Medical Disclaimer: The predictive system is an advisory tool built for educational research and is *not* a replacement for certified medical professionals. It outputs informational awareness.
+- Data Privacy: Secure Flask deployment ensures user inputs and local session states are handled gracefully without compromising personal identified healthcare data. Always confirm treatments with qualified doctors.
+
+--------------------------------------------------
+9. ADVANCED MODULE IMPLEMENTATION DETAILS (HIGHLY DETAILED FOR THESIS BODY)
+--------------------------------------------------
+[Note for GPT: Use the following details to write extensive, technical descriptions and architecture flows for the backend logic]
+
+A. LIVE HEALTH NEWS API MODULE (RSS AGGREGATION ENGINE)
+The system features a dynamic, real-time Health Blog portal that fetches global outbreak alerts and lifestyle news.
+- Technology Used: XML Parsing via `feedparser` library in Python.
+- Data Sources: Aggregates verified RSS feeds directly from authoritative global entities: WHO (World Health Organization), CDC (Centers for Disease Control and Prevention), NIH (National Institutes of Health), and Medical Xpress.
+- Technical Implementation: The backend script loops through the RSS endpoints and sanitizes the output. It utilizes Regular Expressions (Regex) and HTML parsing to strip out unwanted formatting and safely extract metadata like title, summary, source links, and published dates.
+- Image Extraction Algorithm: Since RSS feeds structure images differently, the backend uses a multi-layered extraction technique checking `media_content`, `enclosure` links, and fallback regex parsing of `<img src>` tags inside descriptions. The images are then routed through a globally cached proxy (images.weserv.nl) to prevent mixed-content security errors and optimize loading speeds for the UI.
+- Caching Mechanism: To prevent API rate-limiting and reduce server load, fetch results are cached in a Python state memory dictionary (`NEWS_CACHE`) with a TTL (Time To Live) of 30 minutes.
+
+B. INTELLIGENT AI CHATBOT MODULE (MULTI-AGENT ARCHITECTURE)
+The project transcends standard Q&A bots by implementing an advanced Conversational Agent powered by OpenRouter (Llama 3.3) and Google Gemini SDK APIs.
+- Objective: To provide 24/7 medical assistance simulating a real-world consultation experience.
+- The "Multi-Agent" Prompt Logic: The core intelligence relies on a meticulously engineered System Prompt. The LLM is instructed to act not as one entity, but as an orchestrator of a "Group Chat" comprising three specialized doctors:
+   1. Diagnosis Agent: Analyzes the user's string of symptoms to summarize potential conditions.
+   2. Pharmacy Agent: Recommends over-the-counter and educational medication knowledge based on the diagnosis context.
+   3. Consultation Agent: Assesses the severity and provides a conclusive "Next Steps" or emergency recommendation.
+- Architecture / Streaming UI: Instead of making the user wait for the entire generation, the Flask backend establishes a persistent HTTP connection using Server-Sent Events (SSE). The Python backend uses the `stream=True` paradigm to yield data chunks in real-time `Event-Stream` format. The frontend JavaScript captures these byte-chunks and updates the chat bubble seamlessly, producing a highly fluid, zero-latency typing experience.
+
+C. GOOGLE CLOUD YOUTUBE DATA API MODULE (DYNAMIC RECUPERATION VIDEOS)
+Text instructions are often insufficient for medical recuperation (e.g., correctly performing physiotherapy or following a diet). The application integrates multimedia guidance.
+- Technology Used: `google-api-python-client` leveraging the YouTube Data API v3 authenticated via Google Cloud Console.
+- Dynamic Query Formulation: When the ML Engine successfully predicts a disease (e.g., "Migraine"), the system automatically constructs a tailored search query string (e.g., "[Disease Name] treatment and natural remedies").
+- Technical Implementation: The Flask backend securely signs the request with a developer API key and queries YouTube's Search endpoint (`youtube.search().list`). Parameters are strictly set to `type="video"` and `safeSearch="moderate"` to ensure only appropriate content is retrieved.
+- Payload Extraction: The JSON response is parsed to dynamically extract exactly 3 top highly-rated videos, extracting their Video IDs, titles, and High-Resolution Thumbnails.
+- Failsafes: If the YouTube API rate limit is exceeded or the user experiences network failures, the server automatically defaults to a reliable fallback array of generic lifestyle and diet videos, ensuring the application architecture never crashes and the UI remains populated.
