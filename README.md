@@ -206,44 +206,7 @@ This feature keeps users updated with the latest healthcare information and awar
 - Live News API
 - Recommendation Engine
 
----
 
-# 📂 Project Structure
-
-```bash
-Healthcare-Recommendation-System/
-│
-├── static/
-│   ├── css/
-│   ├── js/
-│   ├── images/
-│   └── animations/
-│
-├── templates/
-│   ├── index.html
-│   ├── prediction.html
-│   ├── chatbot.html
-│   ├── news.html
-│   └── result.html
-│
-├── model/
-│   ├── svm_model.pkl
-│   └── random_forest.pkl
-│
-├── dataset/
-│   └── healthcare_dataset.csv
-│
-├── chatbot/
-│   └── chatbot_engine.py
-│
-├── news/
-│   └── live_news_api.py
-│
-├── app.py
-├── requirements.txt
-├── README.md
-└── .gitignore
-```
 
 ---
 
