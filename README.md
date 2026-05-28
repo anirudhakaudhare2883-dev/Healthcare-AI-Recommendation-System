@@ -333,27 +333,35 @@ python app.py
 # 📸 Screenshots
 
 ## 🏠 Homepage
-Modern AI-powered healthcare dashboard.
+<img width="937" height="704" alt="image" src="https://github.com/user-attachments/assets/75083be1-3b88-4058-a5c7-0d10971bfba2" />
+
 
 ---
 
 ## 🤖 AI Disease Prediction
-Real-time disease analysis system.
+<img width="1095" height="765" alt="image" src="https://github.com/user-attachments/assets/16cf8057-f908-460b-a25f-22f6d65a8cec" />
+
 
 ---
 
-## 💬 Healthcare Chatbot
-Interactive healthcare chatbot support.
+## Architecutre 
+
+<img width="1053" height="767" alt="image" src="https://github.com/user-attachments/assets/7f32be5d-a825-4b40-88d0-b9decc64fd14" />
+
+
 
 ---
 
 ## 📰 Live Healthcare News
-Dynamic real-time medical news updates.
+<img width="954" height="778" alt="image" src="https://github.com/user-attachments/assets/eaa8598d-ff53-4d23-9c71-a9ccb1aec5df" />
+
 
 ---
 
-## 🥗 Diet & Exercise Recommendation
-Personalized healthcare improvement plans.
+## 🥗 Output
+
+<img width="1169" height="765" alt="image" src="https://github.com/user-attachments/assets/fe054b10-9caf-4fa4-aa11-67f940ff71c6" />
+
 
 ---
 
