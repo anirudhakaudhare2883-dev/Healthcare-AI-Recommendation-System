@@ -122,35 +122,8 @@ The system combines machine learning algorithms with a responsive web-based inte
 * Support Vector Machine (SVM)
 * Random Forest
 
----
 
-# 📂 Project Structure
 
-```bash
-Healthcare-Recommendation-System/
-│
-├── static/
-│   ├── css/
-│   ├── js/
-│   └── images/
-│
-├── templates/
-│   ├── index.html
-│   ├── prediction.html
-│   └── result.html
-│
-├── model/
-│   ├── svm_model.pkl
-│   └── random_forest.pkl
-│
-├── dataset/
-│   └── healthcare_dataset.csv
-│
-├── app.py
-├── requirements.txt
-├── README.md
-└── .gitignore
-```
 
 ---
 
@@ -258,10 +231,8 @@ python app.py
 
 * Deep Learning Integration
 * Real-time Health Monitoring
-* AI Chatbot Assistant
 * Voice-Based Symptom Analysis
 * Mobile Application
-* Cloud Deployment
 * Wearable Device Integration
 * Personalized User Profiles
 
