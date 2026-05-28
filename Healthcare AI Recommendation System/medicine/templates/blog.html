@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Intelligence Hub | HealthAI</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800;900&display=swap"
+        rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+    <style>
+        :root {
+            --royal: #7C3AED;
+            --pink: #FF2E93;
+            --cyan: #06B6D4;
+            --bg: #0B0716;
+            --glass: rgba(35, 25, 60, .65);
+            --glass-hover: rgba(45, 30, 80, .85);
+            --text: #F8FAFC;
+            --muted: #94A3B8;
+            --border: rgba(255, 255, 255, .1);
+            --grad: linear-gradient(135deg, var(--royal), var(--pink));
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: radial-gradient(circle at top center, #1C103F 0%, var(--bg) 70%);
+            background-color: var(--bg);
+            color: var(--text);
+            overflow-x: hidden;
+        }
+
+        /* Lenis Smooth Scroll */
+        html.lenis {
+            height: auto;
+        }
+
+        .lenis.lenis-smooth {
+            scroll-behavior: auto !important;
+        }
+
+        .lenis.lenis-smooth [data-lenis-prevent] {
+            overscroll-behavior: contain;
+        }
+
+        .lenis.lenis-stopped {
+            overflow: hidden;
+        }
+
+        .lenis.lenis-scrolling iframe {
+            pointer-events: none;
+        }
+
+        /* 3D Data Stream Background */
+        #dataStreamCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: rgba(11, 7, 22, .85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .navbar-brand {
+            font-weight: 900;
+            color: #ffffff !important;
+        }
+
+        .brand-icon {
+            color: var(--cyan);
+            text-shadow: 2px 2px 4px rgba(255, 46, 147, 0.4);
+            display: inline-block;
+        }
+
+        .nav-link {
+            color: var(--muted) !important;
+            margin-left: 30px
+        }
+
+        .nav-link.active {
+            color: white !important
+        }
+
+        /* Header */
+        .blog-header {
+            padding: 110px 0 70px;
+            text-align: center;
+            background: linear-gradient(to bottom,
+                    rgba(11, 7, 22, .25),
+                    rgba(11, 7, 22, .65));
+        }
+
+        .badge-neural {
+            background: rgba(255, 46, 147, .1);
+            border: 1px solid rgba(255, 46, 147, .3);
+            color: var(--pink);
+            padding: 6px 16px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 12px;
+            display: inline-flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .gradient-text {
+            color: var(--cyan);
+            text-shadow: 2px 2px 8px rgba(255, 46, 147, 0.5);
+            display: inline-block;
+        }
+
+        /* 🔥 READABLE SUBTITLE */
+        .hero-subtitle {
+            max-width: 720px;
+            margin: auto;
+            margin-top: 18px;
+            color: #E2E8F0;
+            font-size: 1.05rem;
+            line-height: 1.7;
+            text-shadow: 0 0 20px rgba(0, 0, 0, .7);
+
+            background: rgba(0, 0, 0, .35);
+            padding: 16px 26px;
+            border-radius: 16px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, .06);
+        }
+
+        /* Cards */
+        .card-wrapper {
+            perspective: 1500px;
+        }
+
+        .blog-card {
+            background: var(--glass);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 40px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            transition: box-shadow 0.4s, border-color 0.4s, transform 0.4s;
+            transform-style: preserve-3d;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            visibility: hidden;
+            /* Prevent FOUC before GSAP */
+        }
+
+        .blog-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            background: var(--glass-hover);
+            border-color: var(--pink);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.8), inset 0 0 20px rgba(255, 46, 147, 0.1);
+        }
+
+        .data-chip {
+            background: rgba(6, 182, 212, .12);
+            border: 1px solid rgba(6, 182, 212, .35);
+            color: var(--cyan);
+            font-size: 10px;
+            font-weight: 800;
+            padding: 4px 12px;
+            border-radius: 4px;
+            letter-spacing: 1px;
+        }
+
+        .timestamp {
+            color: var(--muted);
+            font-size: 12px
+        }
+
+        .card-title {
+            font-weight: 800;
+            font-size: 1.45rem;
+            margin: 18px 0;
+        }
+
+        .card-text {
+            color: #E2E8F0;
+            flex-grow: 1;
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+
+        .btn-open {
+            color: var(--pink);
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-open:hover {
+            color: white
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: 100px;
+            padding: 70px 0;
+            border-top: 1px solid var(--border);
+            background: #120D20;
+            color: var(--muted);
+        }
+    </style>
+</head>
+
+<body>
+
+    <canvas id="dataStreamCanvas"></canvas>
+
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fa-solid fa-microchip brand-icon me-2"></i>HealthAI
+            </a>
+
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link" href="/">Platform</a></li>
+                <li class="nav-item"><a class="nav-link active" href="/blog">Research</a></li>
+                <li class="nav-item"><a class="nav-link" href="/about">Architecture</a></li>
+                <li class="nav-item"><a class="nav-link" href="/developer">Developer</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <header class="blog-header">
+        <div class="container">
+
+            <div class="badge-neural">
+                <i class="fa-solid fa-satellite-dish"></i>
+                Neural Signal: Active
+            </div>
+
+            <h1 class="display-4 fw-bold">
+                Intelligence <span class="gradient-text">Repository</span>
+            </h1>
+
+            <p class="hero-subtitle">
+                Accessing the global health database. Real-time clinical updates,
+                research findings, and medical advisories synced via
+                high-fidelity data streams.
+            </p>
+
+        </div>
+    </header>
+
+    <div class="container mb-5">
+        <div class="row gy-5">
+
+            {% for post in posts %}
+            <div class="col-lg-4 card-wrapper">
+
+                <div class="blog-card gs-card">
+
+                    <div class="d-flex justify-content-between">
+                        <span class="data-chip">{{post.source}}</span>
+                        <span class="timestamp">{{post.date}}</span>
+                    </div>
+
+                    <h5 class="card-title">{{post.title}}</h5>
+
+                    <p class="card-text">{{post.excerpt[:160]}}...</p>
+
+                    <a href="/blog/{{post.id}}" class="btn-open">
+                        Analyze Document <i class="fa-solid fa-chevron-right"></i>
+                    </a>
+
+                </div>
+            </div>
+            {% endfor %}
+
+        </div>
+    </div>
+
+    <footer class="footer text-center">
+        © <span id="year"></span> HealthAI Neural Engine
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.29/dist/lenis.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.4/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.4/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/split-type@0.3.3/umd/index.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+
+    <script>
+        document.getElementById("year").textContent = new Date().getFullYear();
+
+        // Fallback instantly if JS executes, before any crashes
+        document.querySelectorAll('.gs-card').forEach(el => el.style.visibility = 'visible');
+
+        // --- LENIS SMOOTH SCROLL ---
+        if (typeof Lenis !== 'undefined') {
+            const lenis = new Lenis({
+                duration: 1.8,
+                easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+                direction: 'vertical',
+                gestureDirection: 'vertical',
+                smooth: true,
+                mouseMultiplier: 1,
+                smoothTouch: false,
+                touchMultiplier: 2,
+            });
+            if (typeof ScrollTrigger !== 'undefined') {
+                lenis.on('scroll', ScrollTrigger.update);
+            }
+            if (typeof gsap !== 'undefined') {
+                gsap.ticker.add((time) => { lenis.raf(time * 1000); });
+                gsap.ticker.lagSmoothing(0, 0);
+            }
+        }
+
+        if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
+            gsap.registerPlugin(ScrollTrigger);
+        }
+
+        // --- GSAP ANIMATIONS ---
+        window.addEventListener('load', () => {
+            try {
+                if (typeof gsap === 'undefined') return;
+
+                // Hero Text Reveal
+                if (typeof SplitType !== 'undefined') {
+                    const titleSplit = new SplitType('.display-4', { types: 'words, chars' });
+                    if (titleSplit.chars) {
+                        gsap.from(titleSplit.chars, {
+                            y: 100, opacity: 0, rotationZ: 10, stagger: 0.02, duration: 1.2, ease: "power4.out"
+                        });
+                    }
+                } else {
+                    gsap.from('.display-4', { y: 100, opacity: 0, duration: 1.2, ease: "power4.out" });
+                }
+
+                gsap.from('.badge-neural, .hero-subtitle', {
+                    y: 30, opacity: 0, stagger: 0.2, duration: 1, ease: "power3.out", delay: 0.5
+                });
+
+                // Staggered Cards Reveal
+                const cards = gsap.utils.toArray('.gs-card');
+                cards.forEach((card, i) => {
+                    gsap.from(card, {
+                        scrollTrigger: {
+                            trigger: card,
+                            start: "top 90%",
+                            toggleActions: "play none none reverse"
+                        },
+                        y: 100,
+                        rotateX: -15,
+                        opacity: 0,
+                        duration: 1.2,
+                        ease: "expo.out",
+                        delay: (i % 3) * 0.15 // Stagger by column
+                    });
+                });
+            } catch (err) {
+                console.error("GSAP Animation error:", err);
+            }
+        });
+
+        // --- THREE.JS CYBERNETIC DATA STREAM ---
+        if (typeof THREE !== 'undefined') {
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            const canvas = document.getElementById('dataStreamCanvas');
+            const renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+            // Create lines of data flowing
+            const particleCount = 4000;
+            const geometry = new THREE.BufferGeometry();
+            const positions = new Float32Array(particleCount * 3);
+            const speeds = new Float32Array(particleCount);
+
+            for (let i = 0; i < particleCount; i++) {
+                // Distribute particles in a wide, deep 3D grid
+                positions[i * 3] = (Math.random() - 0.5) * 40;     // x
+                positions[i * 3 + 1] = (Math.random() - 0.5) * 40; // y
+                positions[i * 3 + 2] = (Math.random() - 0.5) * 40; // z
+
+                speeds[i] = Math.random() * 0.05 + 0.01; // Data flow speed
+            }
+
+            geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+
+            // Create a circular gradient texture for particles
+            const texCanvas = document.createElement('canvas');
+            texCanvas.width = 16; texCanvas.height = 16;
+            const ctx = texCanvas.getContext('2d');
+            const grad = ctx.createRadialGradient(8, 8, 0, 8, 8, 8);
+            grad.addColorStop(0, 'rgba(6, 182, 212, 1)'); // Cyan core
+            grad.addColorStop(1, 'rgba(6, 182, 212, 0)');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 16, 16);
+            const texture = new THREE.CanvasTexture(texCanvas);
+
+            const material = new THREE.PointsMaterial({
+                size: 0.15,
+                map: texture,
+                transparent: true,
+                blending: THREE.AdditiveBlending,
+                depthWrite: false,
+                opacity: 0.8
+            });
+
+            const particlesMesh = new THREE.Points(geometry, material);
+            scene.add(particlesMesh);
+
+            camera.position.z = 10;
+
+            // Subtle Mouse Parallax
+            let mouseX = 0;
+            let mouseY = 0;
+            document.addEventListener('mousemove', (e) => {
+                mouseX = (e.clientX - window.innerWidth / 2) * 0.001;
+                mouseY = (e.clientY - window.innerHeight / 2) * 0.001;
+            });
+
+            const clock = new THREE.Clock();
+
+            function animate() {
+                requestAnimationFrame(animate);
+
+                // Data Stream Flow Effect
+                const positions = particlesMesh.geometry.attributes.position.array;
+                for (let i = 0; i < particleCount; i++) {
+                    // Move particles steadily along the Z-axis (towards camera)
+                    positions[i * 3 + 2] += speeds[i];
+
+                    // Loop particles back to the deep background when they pass the camera
+                    if (positions[i * 3 + 2] > 15) {
+                        positions[i * 3 + 2] = -25;
+                    }
+                }
+                particlesMesh.geometry.attributes.position.needsUpdate = true;
+
+                // Parallax Camera Pan
+                camera.position.x += (mouseX * 5 - camera.position.x) * 0.05;
+                camera.position.y += (-mouseY * 5 - camera.position.y) * 0.05;
+                camera.lookAt(scene.position);
+
+                renderer.render(scene, camera);
+            }
+
+            animate();
+
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        }
+    </script>
+
+</body>
+
+</html>

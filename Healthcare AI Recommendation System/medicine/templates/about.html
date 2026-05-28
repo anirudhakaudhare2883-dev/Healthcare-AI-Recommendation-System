@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Architecture | Healthcare AI</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet">
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <style>
+    :root {
+      --color-royal: #7C3AED;
+      --color-fuchsia: #D946EF;
+      --color-pink-neon: #FF2E93;
+      --color-cyan: #06B6D4;
+      --color-lavender: #A855F7;
+      --grad-primary: linear-gradient(135deg, var(--color-royal), var(--color-pink-neon));
+      --glow-soft: rgba(255, 46, 147, 0.35);
+      --bg-base: #0B0716;
+      --bg-surface: #120D20;
+      --bg-glass: rgba(18, 13, 32, 0.6);
+      --bg-glass-hover: rgba(28, 20, 48, 0.8);
+      --text-main: #F8FAFC;
+      --text-muted: #94A3B8;
+      --text-highlight: #F0ABFC;
+      --border-light: rgba(255, 255, 255, 0.08);
+      --border-accent: rgba(255, 46, 147, 0.25);
+      --nav-bg: rgba(11, 7, 22, 0.85);
+      --mesh-line: rgba(255, 255, 255, 0.02);
+      --shadow-glass: 0 30px 60px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 24px;
+      --radius-pill: 9999px;
+      --transition-fast: all 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .environment-layer {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .ambient-flare {
+      position: absolute;
+      width: 70vw;
+      height: 70vw;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(124, 58, 237, 0.15) 0%, rgba(255, 46, 147, 0.05) 40%, transparent 70%);
+      animation: breathe 20s ease-in-out infinite alternate;
+    }
+
+    .ambient-flare.top {
+      top: -20%;
+      left: -10%;
+    }
+
+    .ambient-flare.bottom {
+      bottom: -30%;
+      right: -10%;
+      animation-delay: -10s;
+    }
+
+    @keyframes breathe {
+      0% {
+        transform: scale(1) translate(0, 0);
+        opacity: 0.6;
+      }
+
+      100% {
+        transform: scale(1.1) translate(5%, 5%);
+        opacity: 1;
+      }
+    }
+
+    .architectural-mesh {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(var(--mesh-line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--mesh-line) 1px, transparent 1px);
+      background-size: 50px 50px;
+      mask-image: radial-gradient(ellipse at 50% 50%, black 0%, transparent 80%);
+      -webkit-mask-image: radial-gradient(ellipse at 50% 50%, black 0%, transparent 80%);
+      transform: perspective(1000px) rotateX(60deg) scale(2);
+      transform-origin: bottom;
+      opacity: 0.5;
+    }
+
+    #neuralCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      transform: none;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .navbar {
+      padding: 20px 0;
+      position: sticky;
+      top: 0;
+      width: 100%;
+      z-index: 1000;
+      background: var(--nav-bg);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .navbar-brand {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--text-main) !important;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      background: var(--grad-primary);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-size: 24px;
+    }
+
+    .nav-link {
+      font-weight: 600;
+      font-size: 15px;
+      color: var(--text-muted) !important;
+      transition: var(--transition-fast);
+      margin-left: 32px;
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+      color: var(--text-main) !important;
+      text-shadow: 0 0 15px var(--glow-soft);
+    }
+
+    .btn-ai-checkup {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(90deg, #06B6D4 0%, #8B5CF6 100%);
+      color: #FFFFFF !important;
+      padding: 10px 24px;
+      border-radius: var(--radius-pill);
+      font-weight: 700;
+      font-size: 14px;
+      border: none;
+      box-shadow: 0 8px 25px rgba(139, 92, 246, 0.4), inset 0 1px 2px rgba(255, 255, 255, 0.3);
+      transition: var(--transition-fast);
+      text-decoration: none;
+    }
+
+    .btn-ai-checkup:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px rgba(139, 92, 246, 0.6);
+      background: linear-gradient(90deg, #22D3EE 0%, #A855F7 100%);
+    }
+
+    .hero {
+      padding: 100px 0 60px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .badge-neural {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 16px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 46, 147, 0.1);
+      border: 1px solid rgba(255, 46, 147, 0.3);
+      color: var(--color-pink-neon);
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      margin-bottom: 24px;
+      backdrop-filter: blur(10px);
+    }
+
+    .pulse-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--color-pink-neon);
+      box-shadow: 0 0 10px var(--color-pink-neon);
+      animation: ping 1.5s infinite;
+    }
+
+    @keyframes ping {
+
+      75%,
+      100% {
+        transform: scale(2.5);
+        opacity: 0;
+      }
+    }
+
+    .hero h1 {
+      font-size: clamp(3rem, 8vw, 6rem);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      clip-path: polygon(0 0, 100% 0, 100% 120%, 0% 120%);
+    }
+
+    .text-gradient {
+      background: linear-gradient(90deg, #06B6D4, var(--color-pink-neon));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      color: var(--text-muted);
+      font-size: 1.15rem;
+      max-width: 800px;
+      margin-top: 20px;
+    }
+
+    .glass-panel {
+      background: var(--bg-glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-glass);
+      padding: 48px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .section-title {
+      font-weight: 800;
+      font-size: 1.8rem;
+      margin-bottom: 24px;
+      color: var(--text-main);
+    }
+
+    .section-text {
+      color: var(--text-muted);
+      line-height: 1.8;
+      font-size: 1.05rem;
+    }
+
+    .feature-item {
+      display: flex;
+      gap: 20px;
+      padding: 20px 0;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .feature-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .icon-chip {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--radius-md);
+      background: rgba(6, 182, 212, 0.1);
+      border: 1px solid rgba(6, 182, 212, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+      box-shadow: 0 0 15px rgba(6, 182, 212, 0.15);
+    }
+
+    .icon-chip i {
+      font-size: 20px;
+      color: var(--color-cyan);
+    }
+
+    .feature-item h6 {
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .feature-item p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+    .callout {
+      border-radius: var(--radius-lg);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      background: rgba(245, 158, 11, 0.08);
+      padding: 24px;
+      box-shadow: inset 0 0 20px rgba(245, 158, 11, 0.05);
+    }
+
+    .callout strong {
+      color: #FCD34D;
+      font-weight: 800;
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .callout p {
+      color: rgba(255, 255, 255, 0.8) !important;
+      font-size: 0.95rem;
+      line-height: 1.7;
+    }
+
+    .dev-card {
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-light);
+      background: linear-gradient(180deg, rgba(124, 58, 237, 0.05), rgba(0, 0, 0, 0.2));
+      padding: 32px;
+    }
+
+    .dev-name {
+      font-size: 1.4rem;
+      font-weight: 900;
+      color: var(--color-pink-neon);
+    }
+
+    .dev-meta {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-bottom: 16px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .contact-row span.text-muted {
+      color: var(--text-highlight) !important;
+      opacity: 0.9;
+      letter-spacing: 1px;
+      text-shadow: 0 0 5px rgba(240, 171, 252, 0.2);
+    }
+
+    .contact-row a {
+      color: var(--color-pink-neon);
+      text-decoration: none;
+      font-weight: 700;
+      transition: var(--transition-fast);
+      text-shadow: 0 0 8px rgba(255, 46, 147, 0.4);
+    }
+
+    .contact-row a:hover {
+      color: #fff;
+      text-shadow: 0 0 12px var(--color-pink-neon), 0 0 20px var(--color-pink-neon);
+      transform: translateY(-2px);
+    }
+
+    .contact-row i {
+      color: var(--color-cyan);
+      text-shadow: 0 0 10px rgba(6, 182, 212, 0.5);
+    }
+
+    .footer {
+      color: var(--text-muted);
+      padding: 40px 0;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Masterpiece Enhancements */
+    html.lenis {
+      height: auto;
+    }
+
+    .lenis.lenis-smooth {
+      scroll-behavior: auto !important;
+    }
+
+    .lenis.lenis-smooth [data-lenis-prevent] {
+      overscroll-behavior: contain;
+    }
+
+    .lenis.lenis-stopped {
+      overflow: hidden;
+    }
+
+    .lenis.lenis-scrolling iframe {
+      pointer-events: none;
+    }
+
+    .stack-container {
+      position: relative;
+    }
+
+    .stack-left {
+      position: sticky;
+      top: 15vh;
+      height: fit-content;
+      z-index: 5;
+    }
+
+    .stack-card {
+      position: sticky;
+      background: var(--bg-glass);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-xl);
+      padding: 40px;
+      box-shadow: var(--shadow-glass);
+      margin-bottom: 5vh;
+      will-change: transform, opacity;
+      transform-origin: top center;
+      transition: border 0.3s ease;
+    }
+
+    .stack-card:hover {
+      border-color: rgba(6, 182, 212, 0.4);
+    }
+
+    .card-1 {
+      top: 15vh;
+      z-index: 10;
+    }
+
+    .card-2 {
+      top: 18vh;
+      z-index: 11;
+    }
+
+    .card-3 {
+      top: 21vh;
+      z-index: 12;
+    }
+
+    .card-4 {
+      top: 24vh;
+      z-index: 13;
+    }
+
+    .dev-card-wrapper {
+      perspective: 1000px;
+      display: block;
+    }
+
+    .dev-card {
+      transform-style: preserve-3d;
+      transition: transform 0.1s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.1s;
+    }
+
+    @media (max-width: 991px) {
+      .hero h1 {
+        font-size: 2.8rem;
+      }
+
+      .glass-panel {
+        padding: 24px;
+      }
+
+      .nav-link {
+        margin-left: 16px;
+      }
+
+      .stack-left {
+        position: relative;
+        top: 0;
+        margin-bottom: 40px;
+      }
+
+      .stack-card {
+        position: relative;
+        top: 0;
+        margin-bottom: 20px;
+      }
+
+      .card-1,
+      .card-2,
+      .card-3,
+      .card-4 {
+        top: 0;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="environment-layer">
+    <div class="architectural-mesh"></div>
+    <div class="ambient-flare top"></div>
+    <div class="ambient-flare bottom"></div>
+  </div>
+  <canvas id="neuralCanvas"></canvas>
+
+  <nav class="navbar navbar-expand-lg">
+    <div class="container">
+      <a class="navbar-brand" href="/">
+        <i class="fa-solid fa-microchip brand-icon"></i> Healthcare AI
+      </a>
+
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+        style="border-color: var(--border-light);">
+        <i class="fa-solid fa-bars" style="color: var(--text-main);"></i>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto align-items-center">
+          <li class="nav-item"><a class="nav-link" href="/">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="/predict">Prediction</a></li>
+          <li class="nav-item"><a class="nav-link active" href="/about">Project Architecture</a></li>
+          <li class="nav-item"><a class="nav-link" href="/developer">Developer</a></li>
+
+          <li class="nav-item ms-lg-4 mt-3 mt-lg-0">
+            <a class="btn-ai-checkup" href="/predict">
+              Get Started <i class="fa-solid fa-bolt"></i>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="container text-center text-lg-start">
+      <div class="badge-neural">
+        <span class="pulse-dot"></span> Academic Year 2025-2026
+      </div>
+
+      <h1 class="hero-title">Predictive Health, <br class="d-none d-lg-block"><span class="text-gradient">Automated
+          Care.</span></h1>
+      <p class="mx-auto mx-lg-0">
+        A Machine Learning Based Symptom-to-Recommendation System integrated with n8n Automation for real-time
+        healthcare insights and actionable guidance.
+      </p>
+    </div>
+  </header>
+
+  <main class="pb-5" style="position: relative; z-index: 2;">
+    <div class="container">
+
+      <!-- Stacking Section -->
+      <div class="row g-5 stack-container mt-2">
+        <div class="col-lg-5 stack-left">
+          <div class="glass-panel" style="padding: 40px;">
+            <h3 class="section-title">Research Vision</h3>
+            <p class="section-text">
+              Developed as a Sem-III Research Project for Computer Science at <b>Guru Nanak Khalsa College</b>, this
+              system aims to act as a complete healthcare companion.
+            </p>
+            <p class="section-text">
+              By leveraging <b>Supervised Machine Learning</b> (SVM and Random Forest), the engine maps symptoms to
+              disease classifications with high accuracy while providing simultaneous outputs for holistic self-care.
+            </p>
+          </div>
+        </div>
+
+        <div class="col-lg-7 stack-right">
+          <div class="stack-card card-1">
+            <div class="icon-chip mb-4"><i class="fa-solid fa-notes-medical"></i></div>
+            <h4 class="mb-3" style="font-weight: 800; font-size:1.5rem;">5-Point Recommendation</h4>
+            <p class="section-text mb-0">Simultaneous output of Disease Prediction, Precautions, Medicines, Diet Plans,
+              and Exercise routines.</p>
+          </div>
+          <div class="stack-card card-2">
+            <div class="icon-chip mb-4"><i class="fa-solid fa-robot"></i></div>
+            <h4 class="mb-3" style="font-weight: 800; font-size:1.5rem;">n8n Workflow Automation</h4>
+            <p class="section-text mb-0">Dynamic retrieval of YouTube educational videos, outbreak news alerts, and
+              lifestyle management guides.</p>
+          </div>
+          <div class="stack-card card-3">
+            <div class="icon-chip mb-4"><i class="fa-solid fa-database"></i></div>
+            <h4 class="mb-3" style="font-weight: 800; font-size:1.5rem;">Dataset Foundations</h4>
+            <p class="section-text mb-0">Trained on large-scale healthcare datasets (100k+ records) with rigorous
+              preprocessing and feature selection.</p>
+          </div>
+          <div class="stack-card card-4" style="margin-bottom: 0;">
+            <div class="icon-chip mb-4"><i class="fa-solid fa-globe"></i></div>
+            <h4 class="mb-3" style="font-weight: 800; font-size:1.5rem;">Flask Architecture</h4>
+            <p class="section-text mb-0">A secure, privacy-focused web application layer connecting the ML engine to a
+              user-friendly interface.</p>
+          </div>
+        </div>
+      </div>
+
+      <hr class="my-5" style="border-color: var(--border-light);">
+
+      <div class="row g-5">
+        <div class="col-lg-6">
+          <h3 class="section-title">Safety & Compliance</h3>
+          <div class="callout">
+            <p class="mb-0">
+              <strong><i class="fa-solid fa-triangle-exclamation me-2"></i> Medical Disclaimer</strong>
+              This system is an advisory tool and <b>not a replacement</b> for certified medical professionals. All
+              medicine and lifestyle outputs are for informational awareness. Always confirm diagnosis and treatment
+              plans with a qualified doctor.
+            </p>
+          </div>
+        </div>
+
+        <div class="col-lg-6">
+          <h3 class="section-title">Lead Researcher</h3>
+          <div class="dev-card-wrapper">
+            <div class="dev-card">
+              <div class="dev-name">Anirudha Sanjay Kaudhare</div>
+              <div class="dev-meta">M.Sc. Computer Science | Roll No: 332</div>
+              <p class="section-text" style="margin-bottom: 24px; font-size: 0.95rem;">
+                Under the guidance of <b>Dr. Jasmeet Kaur Ghai</b> and the Department of Computer Science, Guru Nanak
+                Khalsa College, Mumbai.
+              </p>
+              <div class="row g-3 contact-row">
+                <div class="col-sm-6">
+                  <span class="text-muted d-block"
+                    style="font-size: 11px; text-transform: uppercase; font-weight: 800; margin-bottom: 2px;">Contact</span>
+                  <a href="tel:+919321159838"><i class="fa-solid fa-phone me-1"></i> +91 93211 59838</a>
+                </div>
+                <div class="col-sm-6">
+                  <span class="text-muted d-block"
+                    style="font-size: 11px; text-transform: uppercase; font-weight: 800; margin-bottom: 2px;">Instagram</span>
+                  <a href="https://instagram.com/anirudha_2883" target="_blank" rel="noopener"><i
+                      class="fa-brands fa-instagram me-1"></i> @anirudha_2883</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <div class="footer text-center">
+    <div class="container">
+      <small>© <span id="year"></span> Healthcare AI Neural Engine. Project by Anirudha Sanjay Kaudhare.</small>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://unpkg.com/@studio-freight/lenis@1.0.29/dist/lenis.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.4/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.4/ScrollTrigger.min.js"></script>
+  <script src="https://unpkg.com/split-type"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    // --- THREE.JS PARTICLE VORTEX ---
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+    const canvas = document.getElementById('neuralCanvas');
+    const renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+    const particlesGeometry = new THREE.BufferGeometry();
+    const particlesCount = window.innerWidth > 768 ? 5000 : 2000;
+    const posArray = new Float32Array(particlesCount * 3);
+    const colorsArray = new Float32Array(particlesCount * 3);
+
+    const color1 = new THREE.Color(0x7C3AED); // royal
+    const color2 = new THREE.Color(0xFF2E93); // pink neon
+
+    for (let i = 0; i < particlesCount * 3; i += 3) {
+      // Cylinder / Vortex shape mapping
+      const radius = Math.random() * 12 + 2;
+      const theta = Math.random() * 2 * Math.PI;
+      const y = (Math.random() - 0.5) * 50;
+
+      posArray[i] = Math.cos(theta) * radius;
+      posArray[i + 1] = y;
+      posArray[i + 2] = Math.sin(theta) * radius;
+
+      const mixedColor = color1.clone().lerp(color2, Math.random());
+      colorsArray[i] = mixedColor.r;
+      colorsArray[i + 1] = mixedColor.g;
+      colorsArray[i + 2] = mixedColor.b;
+    }
+
+    particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+    particlesGeometry.setAttribute('color', new THREE.BufferAttribute(colorsArray, 3));
+
+    // Circular texture
+    const texCanvas = document.createElement('canvas');
+    texCanvas.width = 16; texCanvas.height = 16;
+    const ctx = texCanvas.getContext('2d');
+    const gradient = ctx.createRadialGradient(8, 8, 0, 8, 8, 8);
+    gradient.addColorStop(0, 'rgba(255,255,255,1)');
+    gradient.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, 16, 16);
+    const particleTexture = new THREE.CanvasTexture(texCanvas);
+
+    const particlesMaterial = new THREE.PointsMaterial({
+      size: 0.2,
+      vertexColors: true,
+      blending: THREE.AdditiveBlending,
+      transparent: true,
+      map: particleTexture,
+      depthWrite: false
+    });
+
+    const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
+    scene.add(particlesMesh);
+
+    camera.position.z = 18;
+    camera.position.y = 5;
+    camera.rotation.x = -0.2;
+
+    const clock = new THREE.Clock();
+    let mouseX = 0;
+    let mouseY = 0;
+    let targetX = 0;
+    let targetY = 0;
+
+    const windowHalfX = window.innerWidth / 2;
+    const windowHalfY = window.innerHeight / 2;
+
+    document.addEventListener('mousemove', (event) => {
+      mouseX = (event.clientX - windowHalfX);
+      mouseY = (event.clientY - windowHalfY);
+    });
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const elapsedTime = clock.getElapsedTime();
+
+      targetX = mouseX * 0.001;
+      targetY = mouseY * 0.001;
+
+      particlesMesh.rotation.y += 0.005;
+      particlesMesh.rotation.x += 0.05 * (targetY - particlesMesh.rotation.x);
+      particlesMesh.rotation.y += 0.05 * (targetX - particlesMesh.rotation.y);
+
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // --- LENIS SMOOTH SCROLL ---
+    const lenis = new Lenis({
+      duration: 2.2,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      direction: 'vertical',
+      gestureDirection: 'vertical',
+      smooth: true,
+      mouseMultiplier: 1,
+      smoothTouch: false,
+      touchMultiplier: 2,
+    });
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add((time) => { lenis.raf(time * 1000); });
+    gsap.ticker.lagSmoothing(0, 0);
+
+    // --- GSAP ANIMATIONS ---
+    gsap.registerPlugin(ScrollTrigger);
+
+    // 1. Vortex Camera Scroll Effect
+    gsap.to(camera.position, {
+      z: 2,
+      y: -5,
+      scrollTrigger: {
+        trigger: "body",
+        start: "top top",
+        end: "bottom bottom",
+        scrub: 1.5
+      }
+    });
+
+    gsap.to(particlesMesh.rotation, {
+      z: 1.5,
+      scrollTrigger: {
+        trigger: "body",
+        start: "top top",
+        end: "bottom bottom",
+        scrub: 2
+      }
+    });
+
+    // 2. Hero Component Reveal
+    const splitTitle = new SplitType('.hero-title', { types: 'words, chars' });
+    gsap.from(splitTitle.chars, {
+      y: 100,
+      opacity: 0,
+      rotationZ: 10,
+      stagger: 0.02,
+      duration: 1.5,
+      ease: "power4.out",
+      delay: 0.2
+    });
+
+    gsap.from(".hero p, .badge-neural", {
+      y: 40,
+      opacity: 0,
+      duration: 1.2,
+      ease: "power3.out",
+      delay: 0.8,
+      stagger: 0.2
+    });
+
+    // 3. Stacking Cards Parallax/Fade
+    if (window.innerWidth > 991) {
+      const cards = gsap.utils.toArray('.stack-card');
+      cards.forEach((card, i) => {
+        if (i === cards.length - 1) return;
+        gsap.to(card, {
+          scale: 0.9,
+          opacity: 0.5,
+          yPercent: -5,
+          scrollTrigger: {
+            trigger: card,
+            start: "top 20%",
+            endTrigger: cards[i + 1],
+            end: "top 20%",
+            scrub: 1,
+            invalidateOnRefresh: true
+          }
+        });
+      });
+    }
+
+    // 4. Kinetic 3D Tilt Card
+    const devCardWrapper = document.querySelector('.dev-card-wrapper');
+    const devCard = document.querySelector('.dev-card');
+
+    if (devCardWrapper && devCard && window.innerWidth > 991) {
+      devCardWrapper.addEventListener('mousemove', (e) => {
+        const rect = devCardWrapper.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+
+        const centerX = rect.width / 2;
+        const centerY = rect.height / 2;
+
+        const rotateX = ((y - centerY) / centerY) * -12;
+        const rotateY = ((x - centerX) / centerX) * 12;
+
+        devCard.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
+        devCard.style.boxShadow = `${-rotateY}px ${rotateX}px 40px rgba(6, 182, 212, 0.15)`;
+      });
+
+      devCardWrapper.addEventListener('mouseleave', () => {
+        devCard.style.transform = `rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)`;
+        devCard.style.boxShadow = `none`;
+      });
+    }
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>HealthAI | ML-Powered Symptom-to-Recommendation System</title>
+  <meta name="description"
+    content="Next-gen AI healthcare intelligence — predict diseases, generate personalized treatment protocols with neural networks." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    :root {
+      --royal: #7C3AED;
+      --fuchsia: #D946EF;
+      --neon-pink: #FF2E93;
+      --cyan: #06B6D4;
+      --lavender: #A855F7;
+      --electric-blue: #3B82F6;
+      --bg-void: #0B0716;
+      --bg-deep: #050020;
+      --glass: rgba(11, 7, 22, 0.6);
+      --glass-b: rgba(255, 255, 255, 0.05);
+      --text: #fff;
+      --text-m: #94A3B8;
+      --text-d: #64748B;
+      --grd: linear-gradient(135deg, var(--royal), var(--neon-pink));
+      --grd-t: linear-gradient(180deg, #fff, rgba(255, 255, 255, .7));
+      --grd-shift: linear-gradient(135deg, #7C3AED 0%, #FF2E93 50%, #06B6D4 100%);
+      --ease: cubic-bezier(.16, 1, .3, 1);
+      --pill: 100px;
+      --rl: 24px;
+      --rm: 14px
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    ::selection {
+      background: var(--royal);
+      color: #fff
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-void);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5 {
+      font-family: 'Space Grotesk', 'Inter', sans-serif;
+      font-weight: 700;
+      letter-spacing: -.02em
+    }
+
+    /* Canvas */
+    #starfield {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none
+    }
+
+    .ambient-glow {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(140px);
+      pointer-events: none;
+      opacity: .4;
+      mix-blend-mode: screen;
+      z-index: 1
+    }
+
+    .z-content {
+      position: relative;
+      z-index: 10
+    }
+
+    /* Nav */
+    .z-nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 1000
+    }
+
+    .navbar {
+      padding: 18px 0;
+      background: transparent;
+      transition: all .5s var(--ease);
+      border-bottom: 1px solid transparent
+    }
+
+    .navbar.scrolled {
+      padding: 12px 0;
+      background: rgba(11, 7, 22, .82);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border-bottom: 1px solid rgba(255, 255, 255, .04)
+    }
+
+    .navbar-brand {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: #fff !important;
+      display: flex;
+      align-items: center;
+      gap: 12px
+    }
+
+    .brand-icon {
+      background: var(--grd);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-size: 24px;
+      filter: drop-shadow(0 0 12px rgba(124, 58, 237, .6))
+    }
+
+    .nav-link {
+      font-weight: 500;
+      font-size: 14px;
+      color: var(--text-m) !important;
+      margin-left: 28px;
+      transition: color .3s;
+      position: relative
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+      color: #fff !important
+    }
+
+    .btn-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--grd);
+      color: #fff !important;
+      padding: 9px 22px;
+      border-radius: var(--rm);
+      font-weight: 600;
+      font-size: 13px;
+      transition: all .4s var(--ease);
+      border: none;
+      box-shadow: 0 4px 20px rgba(124, 58, 237, .3)
+    }
+
+    .btn-nav:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(124, 58, 237, .5)
+    }
+
+    /* Hero Badge */
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 20px 6px 6px;
+      border-radius: var(--pill);
+      font-size: .85rem;
+      font-weight: 600;
+      letter-spacing: .03em;
+      border: 1px solid rgba(124, 58, 237, .25);
+      background: rgba(11, 7, 22, .6);
+      backdrop-filter: blur(20px);
+      color: #E2E8F0;
+      transition: all .4s var(--ease);
+      box-shadow: 0 0 20px rgba(124, 58, 237, .1)
+    }
+
+    .hero-badge:hover {
+      border-color: rgba(124, 58, 237, .5);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 30px rgba(124, 58, 237, .2)
+    }
+
+    .hero-badge .tag {
+      background: var(--grd);
+      padding: 4px 12px;
+      border-radius: var(--pill);
+      font-size: .75rem;
+      color: #fff;
+      text-transform: uppercase;
+      letter-spacing: .05em
+    }
+
+    /* Hero Title */
+    .hero-title {
+      font-size: clamp(3rem, 8vw, 6.5rem);
+      line-height: 1.05;
+      font-weight: 800;
+      letter-spacing: -.03em;
+      background: var(--grd-t);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent
+    }
+
+    .hero-title .highlight {
+      background: var(--grd-shift);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: gshift 8s ease infinite;
+      background-size: 200% 200%
+    }
+
+    @keyframes gshift {
+      0% {
+        background-position: 0% 50%
+      }
+
+      50% {
+        background-position: 100% 50%
+      }
+
+      100% {
+        background-position: 0% 50%
+      }
+    }
+
+    .hero-sub {
+      font-size: 1.2rem;
+      line-height: 1.7;
+      color: var(--text-m);
+      max-width: 600px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, .5)
+    }
+
+    /* Buttons */
+    .btn-premium {
+      background: var(--grd);
+      color: #fff !important;
+      padding: 1rem 2.2rem;
+      border-radius: var(--rm);
+      font-weight: 600;
+      font-size: 1.05rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 10px 30px -10px rgba(255, 46, 147, .5), inset 0 1px 0 rgba(255, 255, 255, .2);
+      transition: all .4s var(--ease);
+      border: none;
+      position: relative;
+      overflow: hidden
+    }
+
+    .btn-premium::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 50%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .2), transparent);
+      transition: .6s
+    }
+
+    .btn-premium:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 15px 40px -10px rgba(255, 46, 147, .7), 0 0 20px rgba(124, 58, 237, .4)
+    }
+
+    .btn-premium:hover::after {
+      left: 150%
+    }
+
+    .btn-outline-p {
+      background: rgba(15, 10, 25, .5);
+      color: #E2E8F0 !important;
+      padding: 1rem 2.2rem;
+      border-radius: var(--rm);
+      font-weight: 600;
+      font-size: 1.05rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      border: 1px solid rgba(255, 255, 255, .1);
+      backdrop-filter: blur(12px);
+      transition: all .4s var(--ease)
+    }
+
+    .btn-outline-p:hover {
+      background: rgba(255, 255, 255, .05);
+      border-color: rgba(255, 255, 255, .2);
+      transform: translateY(-3px);
+      color: #fff !important;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, .3)
+    }
+
+    /* Premium Glass Cards */
+    .premium-card {
+      background: linear-gradient(180deg, rgba(30, 20, 50, .4), rgba(20, 15, 35, .2));
+      border: 1px solid rgba(255, 255, 255, .05);
+      border-top: 1px solid rgba(255, 255, 255, .1);
+      box-shadow: 0 30px 60px -15px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(255, 255, 255, .05);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border-radius: var(--rl);
+      padding: 2rem;
+      transition: all .5s var(--ease);
+      position: relative;
+      overflow: hidden
+    }
+
+    .premium-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top right, rgba(124, 58, 237, .1), transparent 50%);
+      opacity: 0;
+      transition: opacity .5s
+    }
+
+    .premium-card:hover {
+      transform: translateY(-8px);
+      border-color: rgba(255, 255, 255, .1);
+      box-shadow: 0 40px 80px -20px rgba(0, 0, 0, .8), 0 0 40px rgba(124, 58, 237, .15)
+    }
+
+    .premium-card:hover::before {
+      opacity: 1
+    }
+
+    /* Feature Pills */
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px
+    }
+
+    .fpill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 20px 8px 8px;
+      border-radius: var(--pill);
+      background: rgba(15, 10, 25, .5);
+      border: 1px solid rgba(255, 255, 255, .03);
+      backdrop-filter: blur(12px);
+      font-size: .9rem;
+      font-weight: 500;
+      color: #cbd5e1;
+      transition: all .3s;
+      cursor: default
+    }
+
+    .fpill:hover {
+      background: rgba(25, 15, 40, .8);
+      border-color: rgba(124, 58, 237, .3);
+      color: #fff;
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, .2)
+    }
+
+    .fpill .ico {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(124, 58, 237, .2);
+      font-size: 1rem
+    }
+
+    /* Stats */
+    .stat-card {
+      text-align: center;
+      padding: 2.5rem 1.5rem;
+      border-right: 1px solid rgba(255, 255, 255, .04)
+    }
+
+    .stat-card:last-child {
+      border-right: none
+    }
+
+    .stat-val {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 3.5rem;
+      font-weight: 900;
+      line-height: 1;
+      background: var(--grd-t);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent
+    }
+
+    .stat-lbl {
+      font-size: .8rem;
+      color: var(--text-d);
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      margin-top: .8rem
+    }
+
+    /* Icon Box */
+    .icon-box {
+      width: 56px;
+      height: 56px;
+      border-radius: var(--rm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      margin-bottom: 1.5rem
+    }
+
+    /* Feature Grid Card */
+    .fcard {
+      background: linear-gradient(180deg, rgba(30, 20, 50, .35), rgba(15, 10, 30, .2));
+      border: 1px solid rgba(255, 255, 255, .04);
+      border-top: 1px solid rgba(255, 255, 255, .08);
+      border-radius: var(--rl);
+      padding: 2rem;
+      backdrop-filter: blur(20px);
+      transition: all .5s var(--ease);
+      position: relative;
+      overflow: hidden;
+      height: 100%
+    }
+
+    .fcard::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at var(--mx, 70%) var(--my, 30%), rgba(124, 58, 237, .08), transparent 50%);
+      opacity: 0;
+      transition: opacity .5s
+    }
+
+    .fcard:hover {
+      transform: translateY(-6px);
+      border-color: rgba(255, 255, 255, .1);
+      box-shadow: 0 30px 60px rgba(0, 0, 0, .5), 0 0 30px rgba(124, 58, 237, .08)
+    }
+
+    .fcard:hover::before {
+      opacity: 1
+    }
+
+    /* Steps */
+    .step-num-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(11, 7, 22, .9);
+      border: 2px solid rgba(255, 255, 255, .08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: .9rem;
+      color: var(--text-d);
+      transition: all .3s;
+      margin: 0 auto 1.2rem
+    }
+
+    .step-item:hover .step-num-circle {
+      border-color: var(--royal);
+      color: var(--lavender);
+      box-shadow: 0 0 20px rgba(124, 58, 237, .2)
+    }
+
+    /* Scroll Indicator */
+    .scroll-down {
+      position: absolute;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-d);
+      font-size: .7rem;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      animation: floatY 3s ease-in-out infinite
+    }
+
+    @keyframes floatY {
+
+      0%,
+      100% {
+        transform: translate(-50%, 0)
+      }
+
+      50% {
+        transform: translate(-50%, -8px)
+      }
+    }
+
+    .scroll-mouse {
+      width: 22px;
+      height: 34px;
+      border: 2px solid rgba(255, 255, 255, .1);
+      border-radius: 12px;
+      position: relative
+    }
+
+    .scroll-wheel {
+      width: 4px;
+      height: 6px;
+      background: rgba(255, 255, 255, .3);
+      border-radius: 2px;
+      position: absolute;
+      top: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+      animation: scrollW 1.5s infinite
+    }
+
+    @keyframes scrollW {
+      0% {
+        opacity: 1;
+        top: 6px
+      }
+
+      100% {
+        opacity: 0;
+        top: 16px
+      }
+    }
+
+    /* Knowledge Cards */
+    .kcard {
+      background: rgba(255, 255, 255, .015);
+      border: 1px solid rgba(255, 255, 255, .04);
+      border-radius: var(--rl);
+      overflow: hidden;
+      transition: all .5s var(--ease);
+      height: 100%
+    }
+
+    .kcard:hover {
+      transform: translateY(-8px);
+      background: rgba(255, 255, 255, .03);
+      border-color: rgba(124, 58, 237, .2);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, .5)
+    }
+
+    .kcard-img {
+      height: 200px;
+      background-size: cover;
+      background-position: center;
+      position: relative
+    }
+
+    .kcard-img::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, var(--bg-void) 5%, transparent 70%)
+    }
+
+    .kcard-body {
+      padding: 1.5rem
+    }
+
+    .kcard-tag {
+      font-size: .7rem;
+      font-weight: 700;
+      color: var(--cyan);
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      margin-bottom: .8rem;
+      display: block
+    }
+
+    .kcard h4 {
+      font-size: 1.2rem;
+      margin-bottom: .7rem
+    }
+
+    .kcard p {
+      color: var(--text-m);
+      font-size: .9rem;
+      margin-bottom: 1rem;
+      line-height: 1.6
+    }
+
+    .kcard-link {
+      font-weight: 600;
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: .85rem;
+      transition: gap .3s, color .3s
+    }
+
+    .kcard-link:hover {
+      gap: 14px;
+      color: var(--neon-pink)
+    }
+
+    /* CTA */
+    .cta-wrap {
+      background: linear-gradient(180deg, rgba(124, 58, 237, .08), rgba(20, 15, 35, .4));
+      border: 1px solid rgba(124, 58, 237, .1);
+      border-radius: var(--rl);
+      padding: 4rem 2rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden
+    }
+
+    .cta-orb {
+      position: absolute;
+      width: 300px;
+      height: 300px;
+      border-radius: 50%;
+      filter: blur(100px);
+      pointer-events: none
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid rgba(255, 255, 255, .04);
+      padding: 80px 0 40px;
+      position: relative;
+      z-index: 10
+    }
+
+    .footer-heading {
+      color: #fff;
+      font-size: 1rem;
+      margin-bottom: 1.2rem;
+      font-family: 'Space Grotesk', sans-serif
+    }
+
+    .footer-list {
+      list-style: none;
+      padding: 0
+    }
+
+    .footer-list li {
+      margin-bottom: 12px
+    }
+
+    .footer-link {
+      color: var(--text-m);
+      font-size: .88rem;
+      transition: color .3s
+    }
+
+    .footer-link:hover {
+      color: #fff
+    }
+
+    .footer-bottom {
+      border-top: 1px solid rgba(255, 255, 255, .04);
+      padding-top: 1.5rem;
+      margin-top: 3.5rem;
+      display: flex;
+      justify-content: space-between;
+      color: var(--text-d);
+      font-size: .82rem;
+      flex-wrap: wrap;
+      gap: 8px
+    }
+
+    /* Responsive */
+    @media(max-width:991px) {
+      .hero-title {
+        font-size: 3rem
+      }
+
+      .stat-card {
+        border-right: none;
+        border-bottom: 1px solid rgba(255, 255, 255, .04)
+      }
+
+      .stat-card:last-child {
+        border-bottom: none
+      }
+
+      .footer-bottom {
+        flex-direction: column;
+        text-align: center
+      }
+    }
+
+    @media(max-width:576px) {
+      .stat-val {
+        font-size: 2.5rem
+      }
+    }
+
+    /* Reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: all 1s var(--ease)
+    }
+
+    .reveal.vis {
+      opacity: 1;
+      transform: translateY(0)
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- STARFIELD -->
+  <canvas id="starfield"></canvas>
+  <!-- Ambient Glows -->
+  <div class="ambient-glow" style="background:#7C3AED;width:55rem;height:55rem;top:-18rem;left:-18rem;opacity:.12">
+  </div>
+  <div class="ambient-glow" style="background:#FF2E93;width:35rem;height:35rem;bottom:-8rem;right:-8rem;opacity:.08">
+  </div>
+  <div class="ambient-glow" style="background:#06B6D4;width:45rem;height:45rem;top:40%;left:60%;opacity:.06"></div>
+
+  <!-- NAV -->
+  <nav class="navbar navbar-expand-lg z-nav" id="mainNav">
+    <div class="container">
+      <a class="navbar-brand" href="/"><i class="fa-solid fa-microchip brand-icon"></i> HealthAI</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+        style="border:none;color:#fff"><i class="fa-solid fa-bars"></i></button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto align-items-center">
+          <li class="nav-item"><a class="nav-link active" href="/">Platform</a></li>
+          <li class="nav-item"><a class="nav-link" href="/predict">Predictive Engine</a></li>
+          <li class="nav-item"><a class="nav-link" href="/blog">Research</a></li>
+          <li class="nav-item"><a class="nav-link" href="/about">Architecture</a></li>
+          <li class="nav-item ms-lg-3 mt-3 mt-lg-0"><a class="btn-nav" href="/predict"><i class="fa-solid fa-bolt"
+                style="font-size:11px"></i> Launch Diagnostics</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <div class="z-content">
+
+    <!-- ═══════════════ HERO ═══════════════ -->
+    <section
+      style="min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:100px 20px 80px;position:relative">
+      <div class="container" style="max-width:960px">
+        <div class="hero-badge mb-4 reveal" style="display:inline-flex"><span class="tag">v3.0</span> Neural
+          Architecture Active</div>
+        <h1 class="hero-title mb-4 reveal">AI-Powered<br><span class="highlight">Healthcare Intelligence.</span></h1>
+        <p class="hero-sub mx-auto mb-5 reveal">A next-generation digital healthcare assistant leveraging multi-class
+          classification networks to predict <strong style="color:#fff">40+ diseases</strong> and generate personalized
+          treatment protocols.</p>
+        <div class="d-flex flex-column flex-sm-row justify-content-center align-items-center gap-3 mb-5 reveal">
+          <a href="/predict" class="btn-premium">Deploy Analysis <i class="fa-solid fa-arrow-right"></i></a>
+          <a href="/about" class="btn-outline-p"><i class="fa-solid fa-shield-halved"></i> System Architecture</a>
+        </div>
+        <div class="pill-row reveal">
+          <div class="fpill">
+            <div class="ico" style="color:#A78BFA">⚡</div> Real-Time Inference
+          </div>
+          <div class="fpill">
+            <div class="ico" style="color:#FF2E93">🧠</div> Ensemble ML Models
+          </div>
+          <div class="fpill">
+            <div class="ico" style="color:#06B6D4">🔒</div> Privacy-First
+          </div>
+          <div class="fpill">
+            <div class="ico" style="color:#22C55E">✓</div> 93.4% Accuracy
+          </div>
+        </div>
+      </div>
+      <div class="scroll-down reveal">
+        <div class="scroll-mouse">
+          <div class="scroll-wheel"></div>
+        </div>Scroll
+      </div>
+    </section>
+
+    <!-- ═══════════════ STATS ═══════════════ -->
+    <section class="py-5 position-relative" style="z-index:10">
+      <div class="container" style="max-width:1000px">
+        <div class="premium-card p-0 reveal">
+          <div class="row g-0">
+            <div class="col-6 col-lg-3">
+              <div class="stat-card">
+                <div class="stat-val"><span class="counter" data-target="93">0</span><span
+                    style="font-size:1.8rem;opacity:.5">.4%</span></div>
+                <div class="stat-lbl">Model Accuracy</div>
+              </div>
+            </div>
+            <div class="col-6 col-lg-3">
+              <div class="stat-card">
+                <div class="stat-val"><span class="counter" data-target="40">0</span><span
+                    style="font-size:1.8rem;opacity:.5">+</span></div>
+                <div class="stat-lbl">Diseases Mapped</div>
+              </div>
+            </div>
+            <div class="col-6 col-lg-3">
+              <div class="stat-card">
+                <div class="stat-val"><span class="counter" data-target="5">0</span></div>
+                <div class="stat-lbl">Output Dimensions</div>
+              </div>
+            </div>
+            <div class="col-6 col-lg-3">
+              <div class="stat-card">
+                <div class="stat-val">24<span style="font-size:1.8rem;opacity:.5">/7</span></div>
+                <div class="stat-lbl">Always Online</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ FEATURES ═══════════════ -->
+    <section class="py-5 mt-5" style="padding-top:100px;padding-bottom:100px">
+      <div class="container" style="max-width:1100px">
+        <div class="text-center mb-5 reveal">
+          <h2
+            style="font-size:clamp(2rem,4vw,3rem);margin-bottom:1rem;background:var(--grd-t);-webkit-background-clip:text;-webkit-text-fill-color:transparent">
+            Enterprise-Grade <span style="-webkit-text-fill-color:var(--lavender)">Diagnostics</span></h2>
+          <p style="color:var(--text-m);max-width:600px;margin:0 auto;font-size:1.05rem">Bridging the gap between
+            complex machine learning and actionable health insights with a polished multi-dimensional output system.</p>
+        </div>
+        <div class="row g-4">
+          <div class="col-md-4 reveal">
+            <div class="fcard hover-3d">
+              <div class="icon-box"
+                style="background:linear-gradient(135deg,rgba(124,58,237,.2),rgba(124,58,237,.05));border:1px solid rgba(124,58,237,.3)">
+                <i class="fa-solid fa-network-wired" style="color:#A78BFA"></i>
+              </div>
+              <h3 style="font-size:1.3rem;margin-bottom:.6rem">ML Inference Core</h3>
+              <p style="color:var(--text-m);font-size:.95rem;line-height:1.7">Ensemble of Random Forest, SVM, and Deep
+                Neural Networks achieving 93.4% accuracy across 40+ disease classes.</p>
+            </div>
+          </div>
+          <div class="col-md-4 reveal">
+            <div class="fcard hover-3d">
+              <div class="icon-box"
+                style="background:linear-gradient(135deg,rgba(255,46,147,.2),rgba(255,46,147,.05));border:1px solid rgba(255,46,147,.3)">
+                <i class="fa-solid fa-diagram-project" style="color:#FF2E93"></i>
+              </div>
+              <h3 style="font-size:1.3rem;margin-bottom:.6rem">5-Dimensional Output</h3>
+              <p style="color:var(--text-m);font-size:.95rem;line-height:1.7">Simultaneous generation of disease
+                prediction, medication, dietary adjustments, workout routines, and precautions.</p>
+            </div>
+          </div>
+          <div class="col-md-4 reveal">
+            <div class="fcard hover-3d">
+              <div class="icon-box"
+                style="background:linear-gradient(135deg,rgba(6,182,212,.2),rgba(6,182,212,.05));border:1px solid rgba(6,182,212,.3)">
+                <i class="fa-solid fa-bolt" style="color:#22D3EE"></i>
+              </div>
+              <h3 style="font-size:1.3rem;margin-bottom:.6rem">Webhook Automation</h3>
+              <p style="color:var(--text-m);font-size:.95rem;line-height:1.7">Real-time pipeline integration to stream
+                live educational video references mapped to predictive outcomes.</p>
+            </div>
+          </div>
+          <div class="col-md-4 reveal">
+            <div class="fcard hover-3d">
+              <div class="icon-box"
+                style="background:linear-gradient(135deg,rgba(59,130,246,.2),rgba(59,130,246,.05));border:1px solid rgba(59,130,246,.3)">
+                <i class="fa-solid fa-database" style="color:#60A5FA"></i>
+              </div>
+              <h3 style="font-size:1.3rem;margin-bottom:.6rem">Knowledge Engine</h3>
+              <p style="color:var(--text-m);font-size:.95rem;line-height:1.7">Wikipedia API integration with intelligent
+                caching for rich disease descriptions and medical context.</p>
+            </div>
+          </div>
+          <div class="col-md-4 reveal">
+            <div class="fcard hover-3d">
+              <div class="icon-box"
+                style="background:linear-gradient(135deg,rgba(217,70,239,.2),rgba(217,70,239,.05));border:1px solid rgba(217,70,239,.3)">
+                <i class="fa-solid fa-brain" style="color:#E879F9"></i>
+              </div>
+              <h3 style="font-size:1.3rem;margin-bottom:.6rem">Adaptive Questioning</h3>
+              <p style="color:var(--text-m);font-size:.95rem;line-height:1.7">Information-gain based symptom selection
+                dynamically narrows the diagnostic space for faster, smarter results.</p>
+            </div>
+          </div>
+          <div class="col-md-4 reveal">
+            <div class="fcard hover-3d">
+              <div class="icon-box"
+                style="background:linear-gradient(135deg,rgba(34,197,94,.2),rgba(34,197,94,.05));border:1px solid rgba(34,197,94,.3)">
+                <i class="fa-solid fa-newspaper" style="color:#4ADE80"></i>
+              </div>
+              <h3 style="font-size:1.3rem;margin-bottom:.6rem">Live Health News</h3>
+              <p style="color:var(--text-m);font-size:.95rem;line-height:1.7">Real-time RSS aggregation from WHO, CDC,
+                NIH, and Medical Xpress with smart image proxying.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ HOW IT WORKS ═══════════════ -->
+    <section style="padding:100px 0">
+      <div class="container" style="max-width:1000px">
+        <div class="text-center mb-5 reveal">
+          <h2
+            style="font-size:clamp(1.8rem,4vw,2.8rem);background:var(--grd-t);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:.5rem">
+            How It Works</h2>
+          <p style="color:var(--text-m)">Four simple steps to AI-powered diagnosis</p>
+        </div>
+        <div class="row g-4 position-relative">
+          <!-- Connection line -->
+          <div class="d-none d-md-block position-absolute"
+            style="top:22px;left:15%;right:15%;height:2px;background:linear-gradient(90deg,rgba(124,58,237,.15),rgba(255,46,147,.15),rgba(6,182,212,.15))">
+          </div>
+          <div class="col-6 col-md-3 text-center step-item reveal">
+            <div class="step-num-circle">01</div>
+            <h4 style="font-size:1.05rem;margin-bottom:.5rem">Select System</h4>
+            <p style="color:var(--text-m);font-size:.85rem">Choose your primary body system — respiratory, digestive,
+              neurological, or musculoskeletal.</p>
+          </div>
+          <div class="col-6 col-md-3 text-center step-item reveal">
+            <div class="step-num-circle">02</div>
+            <h4 style="font-size:1.05rem;margin-bottom:.5rem">Answer Questions</h4>
+            <p style="color:var(--text-m);font-size:.85rem">Respond to adaptive symptom questions powered by
+              information-gain algorithms.</p>
+          </div>
+          <div class="col-6 col-md-3 text-center step-item reveal">
+            <div class="step-num-circle">03</div>
+            <h4 style="font-size:1.05rem;margin-bottom:.5rem">AI Analysis</h4>
+            <p style="color:var(--text-m);font-size:.85rem">Neural ensemble processes your symptom matrix and generates
+              multi-dimensional predictions.</p>
+          </div>
+          <div class="col-6 col-md-3 text-center step-item reveal">
+            <div class="step-num-circle">04</div>
+            <h4 style="font-size:1.05rem;margin-bottom:.5rem">Get Protocol</h4>
+            <p style="color:var(--text-m);font-size:.85rem">Receive top-5 predictions with medication, diet, workout
+              plans, and educational videos.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ KNOWLEDGE HUB ═══════════════ -->
+    <section style="padding:80px 0">
+      <div class="container" style="max-width:1100px">
+        <div class="d-flex justify-content-between align-items-end mb-5">
+          <div><span
+              style="font-size:.75rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--cyan);display:block;margin-bottom:.5rem"
+              class="reveal">System Logs</span>
+            <h2
+              style="font-size:clamp(1.8rem,4vw,2.6rem);background:var(--grd-t);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin:0"
+              class="reveal">Intelligence Hub</h2>
+          </div>
+          <a href="/blog" class="btn-outline-p d-none d-md-flex reveal"
+            style="padding:8px 20px;font-size:.85rem">Explore Research</a>
+        </div>
+        <div class="row g-4">
+          <div class="col-lg-4 col-md-6 reveal">
+            <div class="kcard">
+              <div class="kcard-img"
+                style="background-image:url('https://images.unsplash.com/photo-1551288049-bbbda536339a?auto=format&fit=crop&q=80&w=800')">
+              </div>
+              <div class="kcard-body"><span class="kcard-tag">Architecture</span>
+                <h4>Ensemble Learning Models</h4>
+                <p>Analyzing the performance impact of aggregating multiple weak learners into a robust diagnostic core.
+                </p><a href="/blog" class="kcard-link">Read Documentation <i class="fa-solid fa-arrow-right"></i></a>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-4 col-md-6 reveal">
+            <div class="kcard">
+              <div class="kcard-img"
+                style="background-image:url('https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&fit=crop&q=80&w=800')">
+              </div>
+              <div class="kcard-body"><span class="kcard-tag">Data Layer</span>
+                <h4>Automated Video Retrieval</h4>
+                <p>Pipelines querying YouTube APIs based on dynamic predictive outputs for educational content.</p><a
+                  href="/blog" class="kcard-link">View Pipeline <i class="fa-solid fa-arrow-right"></i></a>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-4 col-md-6 reveal">
+            <div class="kcard">
+              <div class="kcard-img"
+                style="background-image:url('https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&q=80&w=800')">
+              </div>
+              <div class="kcard-body"><span class="kcard-tag">Optimization</span>
+                <h4>Personalized Protocols</h4>
+                <p>Algorithmic mapping between pharmacological constraints and dietary lifestyle recommendations.</p><a
+                  href="/blog" class="kcard-link">Explore Data <i class="fa-solid fa-arrow-right"></i></a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ CTA ═══════════════ -->
+    <section style="padding:80px 0">
+      <div class="container" style="max-width:900px">
+        <div class="cta-wrap reveal">
+          <div class="cta-orb" style="background:var(--royal);top:-100px;left:-100px;opacity:.15"></div>
+          <div class="cta-orb" style="background:var(--neon-pink);bottom:-80px;right:-80px;opacity:.1"></div>
+          <div style="position:relative;z-index:10">
+            <div
+              style="width:72px;height:72px;border-radius:50%;background:var(--grd);display:flex;align-items:center;justify-content:center;margin:0 auto 2rem;box-shadow:0 0 40px rgba(255,46,147,.3)">
+              <i class="fa-solid fa-check" style="font-size:28px;color:#fff"></i>
+            </div>
+            <h2
+              style="font-size:clamp(2rem,5vw,3.2rem);background:var(--grd-t);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:1rem">
+              Ready to Deploy<br>AI Diagnostics?</h2>
+            <p style="color:var(--text-m);font-size:1.1rem;max-width:500px;margin:0 auto 2rem">Experience the future of
+              healthcare intelligence. Run your first symptom analysis in under 60 seconds.</p>
+            <a href="/predict" class="btn-premium" style="font-size:1.1rem;padding:1.1rem 2.5rem">Begin Assessment Now
+              <i class="fa-solid fa-rocket"></i></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ FOOTER ═══════════════ -->
+    <footer>
+      <div class="container">
+        <div class="row g-5">
+          <div class="col-lg-4">
+            <div class="navbar-brand mb-3"><i class="fa-solid fa-microchip brand-icon"></i> HealthAI</div>
+            <p style="color:var(--text-m);font-size:.88rem;max-width:280px">An advanced digital neural network designed
+              to bridge machine intelligence and holistic medical analysis.</p>
+          </div>
+          <div class="col-lg-3 offset-lg-2 col-md-4">
+            <h4 class="footer-heading">Platform Systems</h4>
+            <ul class="footer-list">
+              <li><a href="/predict" class="footer-link">Symptom Engine Inference</a></li>
+              <li><a href="/predict" class="footer-link">Pharmacology Matrix</a></li>
+              <li><a href="/predict" class="footer-link">Dietary Generation</a></li>
+              <li><a href="/blog" class="footer-link">Live Health News</a></li>
+            </ul>
+          </div>
+          <div class="col-lg-3 col-md-4">
+            <h4 class="footer-heading">Research Project</h4>
+            <ul class="footer-list">
+              <li><a href="/about" class="footer-link">Architecture</a></li>
+              <li><a href="/developer" class="footer-link">Developer Guidelines</a></li>
+              <li><a href="/blog" class="footer-link">Literature Analysis</a></li>
+              <li style="color:var(--cyan);font-size:.8rem;margin-top:1.2rem">MSc CS Sem-III • Roll No: 332</li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <p>&copy; <span id="yr"></span> HealthAI Neural Network. Maintained by Anirudha Sanjay Kaudhare.</p>
+          <p>Guru Nanak Khalsa College (Autonomous). Academic Year 2025-2026.</p>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- SCRIPTS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+  <script>
+    document.getElementById('yr').textContent = new Date().getFullYear();
+
+    /* NAV */
+    const nav = document.getElementById('mainNav');
+    window.addEventListener('scroll', () => nav.classList.toggle('scrolled', window.scrollY > 50));
+
+    /* REVEAL */
+    const obs = new IntersectionObserver(es => { es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('vis'); obs.unobserve(e.target) } }) }, { threshold: .08, rootMargin: '0px 0px -40px 0px' });
+    document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+    /* COUNTERS */
+    let counted = false;
+    const cObs = new IntersectionObserver(es => {
+      es.forEach(e => {
+        if (e.isIntersecting && !counted) {
+          counted = true;
+          document.querySelectorAll('.counter').forEach(el => {
+            const t = parseInt(el.dataset.target); let c = 0;
+            const timer = setInterval(() => { const inc = (t - c) * .1; c += inc < .5 ? .5 : inc; if (c >= t) { el.textContent = t; clearInterval(timer) } else el.textContent = Math.floor(c) }, 30);
+          }); cObs.disconnect()
+        }
+      })
+    }, { threshold: .5 });
+    document.querySelectorAll('.counter').forEach(c => cObs.observe(c));
+
+    /* 3D HOVER */
+    document.querySelectorAll('.hover-3d').forEach(c => {
+      c.addEventListener('mousemove', e => {
+        const r = c.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+        c.style.setProperty('--mx', x + 'px'); c.style.setProperty('--my', y + 'px');
+        const rx = ((y - r.height / 2) / r.height) * -5, ry = ((x - r.width / 2) / r.width) * 5;
+        gsap.to(c, { transform: `perspective(800px) rotateX(${rx}deg) rotateY(${ry}deg) scale3d(1.02,1.02,1.02)`, duration: .4, ease: 'power2.out' });
+      });
+      c.addEventListener('mouseleave', () => gsap.to(c, { transform: 'perspective(800px) rotateX(0) rotateY(0) scale3d(1,1,1)', duration: .7, ease: 'elastic.out(1,.5)' }));
+    });
+
+    /* ════════════════════════════════════════════════
+       PREMIUM WARP SPEED STARFIELD — Stars fly toward you
+       ════════════════════════════════════════════════ */
+    (function () {
+      var canvas = document.getElementById('starfield');
+      if (!canvas) return;
+      var ctx = canvas.getContext('2d');
+      var W, H, cx, cy;
+      var stars = [];
+      var STAR_COUNT = 600;
+      var BASE_SPEED = 1.5;
+      var mouseX = 0, mouseY = 0, targetX = 0, targetY = 0;
+
+      function resize() { W = canvas.width = innerWidth; H = canvas.height = innerHeight; cx = W / 2; cy = H / 2 }
+      resize(); addEventListener('resize', resize);
+
+      document.addEventListener('mousemove', function (e) {
+        targetX = (e.clientX / W - .5) * 2;
+        targetY = (e.clientY / H - .5) * 2;
+      });
+
+      function Star() { this.reset(); this.z = Math.random() * W }
+
+      Star.prototype.reset = function () {
+        this.x = (Math.random() - .5) * W * 2;
+        this.y = (Math.random() - .5) * H * 2;
+        this.z = W;
+        this.pz = this.z;
+        // Premium color palette
+        var ch = Math.random();
+        if (ch < .15) { this.r = 255; this.g = 255; this.b = 255 }      // White
+        else if (ch < .35) { this.r = 6; this.g = 182; this.b = 212 }    // Cyan
+        else if (ch < .55) { this.r = 255; this.g = 46; this.b = 147 }   // Pink
+        else if (ch < .75) { this.r = 124; this.g = 58; this.b = 237 }   // Royal
+        else if (ch < .88) { this.r = 168; this.g = 85; this.b = 247 }   // Lavender
+        else { this.r = 59; this.g = 130; this.b = 246 }               // Electric Blue
+      };
+
+      Star.prototype.update = function () {
+        this.pz = this.z;
+        // Accelerate as stars get closer — creates the rush effect
+        var speed = BASE_SPEED + (1 - this.z / W) * (1 - this.z / W) * 12;
+        this.z -= speed;
+        this.x -= mouseX * .8;
+        this.y -= mouseY * .8;
+        if (this.z < 1) this.reset();
+      };
+
+      Star.prototype.draw = function () {
+        var sx = (this.x / this.z) * cx + cx;
+        var sy = (this.y / this.z) * cy + cy;
+        var px = (this.x / this.pz) * cx + cx;
+        var py = (this.y / this.pz) * cy + cy;
+
+        if (sx < -50 || sx > W + 50 || sy < -50 || sy > H + 50) return;
+
+        var depth = 1 - this.z / W;
+        var size = depth * 3;
+        var alpha = depth;
+
+        // === WARP TRAIL (the key effect — line from previous to current position) ===
+        var dx = sx - px, dy = sy - py;
+        var trailLen = Math.sqrt(dx * dx + dy * dy);
+        if (trailLen > 1) {
+          // Extended trail for dramatic warp effect
+          var ext = depth * depth * 20; // Trail gets longer as star gets closer
+          var nx = dx / trailLen, ny = dy / trailLen;
+          var g = ctx.createLinearGradient(sx + nx * ext, sy + ny * ext, px, py);
+          g.addColorStop(0, 'rgba(' + this.r + ',' + this.g + ',' + this.b + ',' + (alpha * .7) + ')');
+          g.addColorStop(1, 'rgba(' + this.r + ',' + this.g + ',' + this.b + ',0)');
+          ctx.beginPath();
+          ctx.moveTo(px, py);
+          ctx.lineTo(sx + nx * ext, sy + ny * ext);
+          ctx.strokeStyle = g;
+          ctx.lineWidth = size * .7;
+          ctx.stroke();
+        }
+
+        // === Core star point ===
+        ctx.beginPath();
+        ctx.arc(sx, sy, size, 0, 6.28);
+        ctx.fillStyle = 'rgba(255,255,255,' + alpha + ')';
+        ctx.fill();
+
+        // === Colored glow halo on close stars ===
+        if (size > 1.5) {
+          ctx.beginPath();
+          ctx.arc(sx, sy, size * 4, 0, 6.28);
+          ctx.fillStyle = 'rgba(' + this.r + ',' + this.g + ',' + this.b + ',' + (alpha * .12) + ')';
+          ctx.fill();
+        }
+
+        // === Extra bright flare for very close stars ===
+        if (size > 2.2) {
+          ctx.beginPath();
+          ctx.arc(sx, sy, size * 8, 0, 6.28);
+          ctx.fillStyle = 'rgba(' + this.r + ',' + this.g + ',' + this.b + ',' + (alpha * .04) + ')';
+          ctx.fill();
+        }
+      };
+
+      for (var i = 0; i < STAR_COUNT; i++)stars.push(new Star());
+
+      function animate() {
+        // Smooth mouse interpolation
+        mouseX += (targetX - mouseX) * .05;
+        mouseY += (targetY - mouseY) * .05;
+
+        // Trail fade — slightly transparent fill creates motion blur
+        ctx.fillStyle = 'rgba(11,7,22,0.25)';
+        ctx.fillRect(0, 0, W, H);
+
+        for (var i = 0; i < stars.length; i++) {
+          stars[i].update();
+          stars[i].draw();
+        }
+        requestAnimationFrame(animate);
+      }
+
+      // Initial fill
+      ctx.fillStyle = '#0B0716';
+      ctx.fillRect(0, 0, W, H);
+      animate();
+    })();
+  </script>
+</body>
+
+</html>

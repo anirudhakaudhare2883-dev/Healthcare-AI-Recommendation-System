@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Developer | Healthcare AI</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Modern Premium Variables */
+        :root {
+            --bg-dark: #000000;
+            /* Pure cinematic black as requested */
+            --accent-cyan: #06B6D4;
+            --accent-pink: #FF2E93;
+            --accent-purple: #7C3AED;
+            --accent-glow: rgba(124, 58, 237, 0.4);
+            /* Stronger purple aura */
+            --text-main: #FFFFFF;
+            --text-muted: #A0A0A0;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Geist', sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4 {
+            font-family: 'Geist', sans-serif;
+            margin: 0;
+        }
+
+        /* Loading Screen */
+        .loader-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: var(--bg-dark);
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            transition: opacity 1s ease-in-out;
+        }
+
+        .loader-text {
+            font-size: 1.2rem;
+            letter-spacing: 0.2rem;
+            text-transform: uppercase;
+            color: var(--accent-cyan);
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .loader-text span {
+            display: inline-block;
+            transform: translateY(100%);
+            opacity: 0;
+        }
+
+        .loader-bar {
+            width: 200px;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .loader-progress {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-pink));
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 100;
+            padding: 2rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            mix-blend-mode: difference;
+            /* Premium touch */
+            pointer-events: none;
+            /* Let links be clickable via internal span */
+        }
+
+        .nav-inner {
+            pointer-events: auto;
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+        }
+
+        .logo {
+            font-weight: 700;
+            font-size: 1.5rem;
+            text-decoration: none;
+            color: white;
+            letter-spacing: -0.02em;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2.5rem;
+        }
+
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: color 0.3s ease;
+            position: relative;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            width: 0%;
+            height: 1px;
+            bottom: -4px;
+            left: 0;
+            background-color: var(--text-main);
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--text-main);
+        }
+
+        .nav-links a:hover::after,
+        .nav-links a.active::after {
+            width: 100%;
+        }
+
+        /* 3D Canvas */
+        #devCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 20;
+            /* High z-index so the character pops OUT over the text, pointer-events:none allows clicking behind */
+            pointer-events: none;
+        }
+
+        /* Scroll Content */
+        .scroll-content {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            pointer-events: none;
+            /* Pass clicks to canvas if needed, but text needs selectability */
+        }
+
+        /* Sections */
+        .section-block {
+            height: 130vh;
+            display: flex;
+            align-items: center;
+            padding: 0 8vw;
+            pointer-events: auto;
+            /* Click text */
+            position: relative;
+        }
+
+        #section-1 {
+            justify-content: flex-start;
+        }
+
+        #section-2 {
+            justify-content: flex-end;
+            text-align: right;
+        }
+
+        #section-3 {
+            justify-content: flex-start;
+        }
+
+        .text-content {
+            max-width: 800px;
+        }
+
+        /* Split Line Wrapping for GSAP */
+        .split-line-wrapper {
+            overflow: hidden;
+            display: block;
+        }
+
+        /* Typography */
+        .uber-title {
+            font-size: clamp(3.5rem, 8vw, 8rem);
+            line-height: 0.85;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: -0.04em;
+            margin-bottom: 1.5rem;
+            color: var(--text-main);
+        }
+
+        .uber-title .split-line {
+            transform: translateY(120%);
+        }
+
+        .subtitle {
+            font-size: clamp(1.2rem, 2.5vw, 2rem);
+            color: var(--text-muted);
+            font-weight: 300;
+            line-height: 1.4;
+            max-width: 600px;
+        }
+
+        #section-2 .subtitle {
+            margin-left: auto;
+            margin-right: 0;
+        }
+
+        .subtitle .split-line {
+            transform: translateY(120%);
+        }
+
+        /* Gradient Text */
+        .text-gradient {
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .text-gradient-alt {
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Glowing Character Rim */
+        .character-glow {
+            position: fixed;
+            width: 70vw;
+            height: 70vw;
+            max-width: 800px;
+            max-height: 800px;
+            background: radial-gradient(circle, var(--accent-glow) 0%, rgba(255, 46, 147, 0.15) 30%, transparent 65%);
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 1;
+            pointer-events: none;
+            filter: blur(60px);
+            opacity: 0;
+            transition: opacity 1s ease, transform 0.2s ease-out;
+            mix-blend-mode: screen;
+            animation: pulseGlow 4s infinite alternate;
+        }
+
+        @keyframes pulseGlow {
+            0% {
+                transform: translate(-50%, -50%) scale(0.9);
+                opacity: 0.7;
+            }
+
+            100% {
+                transform: translate(-50%, -50%) scale(1.1);
+                opacity: 1;
+            }
+        }
+
+        /* Tags / Badges */
+        .score-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.5rem 1rem;
+            border-radius: 100px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--text-main);
+            font-size: 0.8rem;
+            font-weight: 500;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            margin-bottom: 2rem;
+            backdrop-filter: blur(10px);
+            opacity: 0;
+            transform: scale(0.9);
+        }
+
+        .badge-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        /* Custom Cursor */
+        .custom-cursor {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: transparent;
+            border: 1px solid var(--accent-cyan);
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            transition: width 0.3s, height 0.3s, background 0.3s;
+            mix-blend-mode: difference;
+        }
+
+        .custom-cursor.hovering {
+            width: 50px;
+            height: 50px;
+            background: rgba(6, 182, 212, 0.2);
+            border-color: transparent;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Custom Cursor -->
+    <div class="custom-cursor" id="cursor"></div>
+
+    <!-- Loader -->
+    <div class="loader-screen" id="loader">
+        <div class="loader-text">
+            <span>I</span><span>N</span><span>I</span><span>T</span><span>I</span><span>A</span><span>L</span><span>I</span><span>Z</span><span>I</span><span>N</span><span>G</span>
+        </div>
+        <div class="loader-bar">
+            <div class="loader-progress" id="loader-progress"></div>
+        </div>
+    </div>
+
+    <!-- Nav -->
+    <nav>
+        <div class="nav-inner">
+            <a href="/" class="logo">Health<span style="color:var(--accent-cyan)">AI.</span></a>
+            <div class="nav-links d-none d-md-flex">
+                <a href="/">Scanner</a>
+                <a href="/about">Architecture</a>
+                <a href="/developer" class="active">Developer</a>
+                <a href="/blog">News Hub</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 3D Canvas Background -->
+    <canvas id="devCanvas"></canvas>
+
+    <!-- Content -->
+    <div class="scroll-content">
+
+        <!-- Block 1: Intro -->
+        <div class="section-block" id="section-1">
+            <div class="text-content">
+                <div class="score-badge trigger-badge-1">
+                    <div class="badge-dot" style="background: var(--accent-pink);"></div>
+                    Master of Science
+                </div>
+                <h1 class="uber-title">
+                    <span class="split-line-wrapper"><span class="split-line trigger-title-1">ANIRUDHA</span></span>
+                    <span class="split-line-wrapper"><span
+                            class="split-line trigger-title-1 text-gradient">KAUDHARE</span></span>
+                </h1>
+                <p class="subtitle">
+                    <span class="split-line-wrapper"><span class="split-line trigger-sub-1">Architect behind the
+                            Healthcare</span></span>
+                    <span class="split-line-wrapper"><span class="split-line trigger-sub-1">AI Neural
+                            Engine.</span></span>
+                </p>
+            </div>
+        </div>
+
+        <!-- Block 2: Roll Number / Class -->
+        <div class="section-block" id="section-2">
+            <div class="text-content">
+                <div class="score-badge trigger-badge-2"
+                    style="border-color: rgba(6,182,212,0.3); background: rgba(6,182,212,0.05);">
+                    <div class="badge-dot" style="background: var(--accent-cyan);"></div>
+                    Academic Profile
+                </div>
+                <h1 class="uber-title">
+                    <span class="split-line-wrapper"><span class="split-line trigger-title-2">ROLL NO.</span></span>
+                    <span class="split-line-wrapper"><span class="split-line trigger-title-2"
+                            style="color:var(--accent-cyan)">332</span></span>
+                </h1>
+                <p class="subtitle">
+                    <span class="split-line-wrapper"><span class="split-line trigger-sub-2">Computer Science • Semester
+                            IV</span></span>
+                    <span class="split-line-wrapper"><span class="split-line trigger-sub-2">Specializing in AI
+                            Systems</span></span>
+                </p>
+            </div>
+        </div>
+
+        <!-- Block 3: The Project -->
+        <div class="section-block" id="section-3">
+            <div class="text-content">
+                <div class="score-badge trigger-badge-3"
+                    style="border-color: rgba(124,58,237,0.3); background: rgba(124,58,237,0.05);">
+                    <div class="badge-dot" style="background: var(--accent-purple);"></div>
+
+                </div>
+                <h1 class="uber-title">
+                    <span class="split-line-wrapper"><span class="split-line trigger-title-3">SYSTEMS</span></span>
+                    <span class="split-line-wrapper"><span
+                            class="split-line trigger-title-3 text-gradient-alt">ONLINE</span></span>
+                </h1>
+                <p class="subtitle">
+                    <span class="split-line-wrapper"><span class="split-line trigger-sub-3">Built with Python,
+                            Three.js,</span></span>
+                    <span class="split-line-wrapper"><span class="split-line trigger-sub-3">and Machine
+                            Learning.</span></span>
+                </p>
+            </div>
+        </div>
+
+        <!-- Buffer Space at bottom -->
+        <div style="height: 50vh;"></div>
+
+    </div>
+
+    <!-- Glowing Background Rim -->
+    <div class="character-glow" id="charGlow"></div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/gh/studio-freight/lenis@1.0.29/bundled/lenis.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.4/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.4/ScrollTrigger.min.js"></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.134.0/examples/js/loaders/GLTFLoader.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.134.0/examples/js/loaders/DRACOLoader.js"></script>
+
+    <script>
+        // Custom Cursor
+        const cursor = document.getElementById('cursor');
+        document.addEventListener('mousemove', (e) => {
+            gsap.to(cursor, { x: e.clientX, y: e.clientY, duration: 0.1, ease: "power2.out" });
+        });
+        document.querySelectorAll('a, .score-badge').forEach(el => {
+            el.addEventListener('mouseenter', () => cursor.classList.add('hovering'));
+            el.addEventListener('mouseleave', () => cursor.classList.remove('hovering'));
+        });
+
+        // Loader Animation
+        const loaderProgress = document.getElementById('loader-progress');
+        const loaderTextSpans = document.querySelectorAll('.loader-text span');
+        const loader = document.getElementById('loader');
+
+        gsap.to(loaderTextSpans, {
+            y: "0%", opacity: 1, duration: 0.5, stagger: 0.05, ease: "power3.out"
+        });
+
+        // Lenis Smooth Scroll Setup
+        const lenis = new Lenis({
+            duration: 2.5, // Crisp, premium feel
+            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+            orientation: 'vertical',
+            gestureOrientation: 'vertical',
+            smoothWheel: true,
+            wheelMultiplier: 1,
+            smoothTouch: false,
+            touchMultiplier: 2,
+            infinite: false,
+        });
+
+        lenis.on('scroll', ScrollTrigger.update);
+        gsap.ticker.add((time) => { lenis.raf(time * 1000); });
+        gsap.ticker.lagSmoothing(0, 0);
+
+        // Three.js Setup
+        const scene = new THREE.Scene();
+        // Add subtle fog for depth
+        scene.fog = new THREE.FogExp2(0x0b080c, 0.02);
+
+        const camera = new THREE.PerspectiveCamera(18, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const canvas = document.getElementById('devCanvas');
+        const renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true, powerPreference: "high-performance" });
+
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.0; // Slightly darker for cinematic feel
+
+        // Cinematic Lighting matching reference
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.1); // Very low ambient
+        scene.add(ambientLight);
+
+        // Strong Rim Light (Pink/Purple) from behind/left
+        const rimLight = new THREE.SpotLight(0xFF2E93, 80);
+        rimLight.position.set(-5, 5, -5);
+        rimLight.angle = Math.PI / 4;
+        rimLight.penumbra = 0.5;
+        scene.add(rimLight);
+
+        // Fill Light (Cyan) from front right
+        const fillLight = new THREE.SpotLight(0x06B6D4, 40);
+        fillLight.position.set(5, 0, 5);
+        fillLight.angle = Math.PI / 3;
+        fillLight.penumbra = 0.8;
+        scene.add(fillLight);
+
+        // Key Light (White) soft from top front
+        const keyLight = new THREE.DirectionalLight(0xffffff, 1.5);
+        keyLight.position.set(0, 5, 10);
+        scene.add(keyLight);
+
+        const loaderManager = new THREE.LoadingManager();
+        let currentProgress = 0;
+
+        loaderManager.onProgress = function (url, itemsLoaded, itemsTotal) {
+            const target = (itemsLoaded / itemsTotal) * 100;
+            gsap.to(loaderProgress, { width: `${target}%`, duration: 0.5 });
+        };
+
+        const gltfLoader = new THREE.GLTFLoader(loaderManager);
+        const dracoLoader = new THREE.DRACOLoader();
+        dracoLoader.setDecoderPath("/static/draco/");
+        gltfLoader.setDRACOLoader(dracoLoader);
+
+        let mixer;
+        let characterModel;
+
+        camera.position.set(0, 0, 18); // Pulled slightly back for better framing
+
+        gltfLoader.load(
+            "/static/models/character.glb",
+            (gltf) => {
+                characterModel = gltf.scene;
+                // Adjusted scale to a balanced size
+                characterModel.scale.set(0.45, 0.45, 0.45);
+                scene.add(characterModel);
+
+                characterModel.traverse((child) => {
+                    if (child.isMesh) {
+                        // Premium cinematic materials
+                        if (child.material) {
+                            child.material = child.material.clone(); // Clone to prevent shared material bleed
+                            child.material.roughness = 0.5;
+                            child.material.metalness = 0.1;
+                            child.material.envMapIntensity = 1.0;
+
+                            // Re-color missing textures to match a human look
+                            const name = child.name.toLowerCase();
+                            console.log(name, child.material.name);
+                            if (name.includes('hand') || name.includes('neck') || name.includes('ear') || name.includes('cube.002') || name.includes('head') || child.material.name.toLowerCase().includes('skin')) {
+                                child.material.color.setHex(0xf1c27d); // Warm skin tone
+                            } else if (name.includes('shirt') || name.includes('body')) {
+                                child.material.color.setHex(0x1a1a1a); // Dark hoodie/shirt
+                            } else if (name.includes('pant')) {
+                                child.material.color.setHex(0x111111); // Dark pants
+                            } else if (name.includes('hair') || name.includes('eyebrow')) {
+                                child.material.color.setHex(0x0f0f0f); // Black hair
+                            } else if (name.includes('shoe') || name.includes('sole')) {
+                                child.material.color.setHex(0xeeeeee); // White sneakers
+                            } else if (name.includes('keyboard') || name.includes('keys')) {
+                                child.material.color.setHex(0x222222); // Dark keyboard
+                            } else if (name.includes('plane') || name.includes('ground')) {
+                                child.material.color.setHex(0x2a2a2a); // Dark grey desk
+                            } else if (name.includes('screenlight')) {
+                                child.material.color.setHex(0xffffff);
+                                child.material.emissive.setHex(0x06B6D4); // Cyan screen glow
+                            } else {
+                                // Default to a neutral dark tone to avoid glowing white clay look
+                                child.material.color.setHex(0x2a2a2a);
+                            }
+                        }
+                    }
+                });
+
+                // Initial State Positioning - centered vertically, offset right
+                if (window.innerWidth > 991) {
+                    characterModel.position.set(2.5, -4.5, 0);
+                    characterModel.rotation.set(0, -0.2, 0);
+                } else {
+                    characterModel.position.set(0, -4.5, 0);
+                }
+
+                mixer = new THREE.AnimationMixer(characterModel);
+                const clipNames = ["typing", "key1", "key2", "key5", "key6", "Blink", "introAnimation"];
+                clipNames.forEach((name) => {
+                    const clip = THREE.AnimationClip.findByName(gltf.animations, name);
+                    if (clip) {
+                        const action = mixer.clipAction(clip);
+                        if (name === "introAnimation") {
+                            action.setLoop(THREE.LoopOnce, 1);
+                            action.clampWhenFinished = true;
+                        }
+                        action.play();
+                    }
+                });
+
+                // Finished Loading
+                setTimeout(() => {
+                    gsap.to(loader, {
+                        opacity: 0, duration: 1, ease: "power2.inOut", onComplete: () => {
+                            loader.style.display = 'none';
+                            document.getElementById('charGlow').style.opacity = '1';
+                            triggerInitialAnimations();
+                            setupScrollAnimations();
+                        }
+                    });
+                }, 500);
+            },
+            undefined,
+            (error) => { console.error("Error loading GLTF model:", error); }
+        );
+
+        const clock = new THREE.Clock();
+        function animate() {
+            requestAnimationFrame(animate);
+            const delta = clock.getDelta();
+
+            if (mixer) mixer.update(delta);
+
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        // Mouse Heat Track Rotation - More subtle and smooth
+        let mouseX = 0;
+        let mouseY = 0;
+        let headTargetX = 0;
+        let headTargetY = 0;
+
+        document.addEventListener('mousemove', (event) => {
+            mouseX = (event.clientX / window.innerWidth) * 2 - 1;
+            mouseY = -(event.clientY / window.innerHeight) * 2 + 1;
+
+            // Interactive Head Tracking
+            if (characterModel) {
+                const headBone = characterModel.getObjectByName("spine006");
+                if (headBone) {
+                    headTargetY = mouseX * 0.4;
+                    headTargetX = -mouseY * 0.3;
+                    headBone.rotation.y += (headTargetY - headBone.rotation.y) * 0.1;
+                    headBone.rotation.x += (headTargetX - headBone.rotation.x) * 0.1;
+                }
+            }
+
+            // Move glow orb subtly with mouse
+            gsap.to('#charGlow', {
+                x: mouseX * 50,
+                y: -mouseY * 50,
+                duration: 2,
+                ease: "power2.out"
+            });
+        });
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // --- Premium GSAP Animations ---
+        gsap.registerPlugin(ScrollTrigger);
+
+        function triggerInitialAnimations() {
+            // First Section Reveal
+            const tl1 = gsap.timeline();
+            tl1.to('.trigger-badge-1', { opacity: 1, scale: 1, duration: 0.8, ease: "back.out(1.5)" })
+                .to('.trigger-title-1', { y: "0%", duration: 1, stagger: 0.1, ease: "power4.out" }, "-=0.4")
+                .to('.trigger-sub-1', { y: "0%", duration: 1, stagger: 0.1, ease: "power3.out" }, "-=0.8");
+        }
+
+        function setupScrollAnimations() {
+            // 3D Model Path Timeline - Cinematic Tracking
+            const tl = gsap.timeline({
+                scrollTrigger: {
+                    trigger: ".scroll-content",
+                    start: "top top",
+                    end: "bottom bottom",
+                    scrub: 1 // Lag-free scrub
+                }
+            });
+
+            // 1 -> 2: Shift left, gaze right, pan glow
+            tl.to(characterModel.position, { x: window.innerWidth > 991 ? -2.5 : 0, y: -4.0, z: 2, ease: "power1.inOut" }, 0)
+                .to(characterModel.rotation, { y: 0.3, x: 0.05, ease: "power1.inOut" }, 0)
+                .to('#charGlow', { background: 'radial-gradient(circle, rgba(6, 182, 212, 0.15) 0%, rgba(124, 58, 237, 0.05) 40%, transparent 70%)', duration: 1 }, 0)
+                // 2 -> 3: Bring center, cinematic zoom out
+                .to(characterModel.position, { x: 0, y: -4.5, z: 0, ease: "power1.inOut" }, 0.5)
+                .to(characterModel.rotation, { y: 0, x: -0.1, ease: "power1.inOut" }, 0.5)
+                .to('#charGlow', { background: 'radial-gradient(circle, rgba(124, 58, 237, 0.15) 0%, rgba(255, 46, 147, 0.05) 40%, transparent 70%)', duration: 1 }, 0.5);
+
+            // Scroll trigger for Section 2 Text
+            const tl2 = gsap.timeline({ scrollTrigger: { trigger: "#section-2", start: "top 60%" } });
+            tl2.to('.trigger-badge-2', { opacity: 1, scale: 1, duration: 0.8, ease: "back.out(1.5)" })
+                .to('.trigger-title-2', { y: "0%", duration: 1, stagger: 0.1, ease: "power4.out" }, "-=0.4")
+                .to('.trigger-sub-2', { y: "0%", duration: 1, stagger: 0.1, ease: "power3.out" }, "-=0.8");
+
+            // Scroll trigger for Section 3 Text
+            const tl3 = gsap.timeline({ scrollTrigger: { trigger: "#section-3", start: "top 60%" } });
+            tl3.to('.trigger-badge-3', { opacity: 1, scale: 1, duration: 0.8, ease: "back.out(1.5)" })
+                .to('.trigger-title-3', { y: "0%", duration: 1, stagger: 0.1, ease: "power4.out" }, "-=0.4")
+                .to('.trigger-sub-3', { y: "0%", duration: 1, stagger: 0.1, ease: "power3.out" }, "-=0.8");
+        }
+
+    </script>
+</body>
+
+</html>

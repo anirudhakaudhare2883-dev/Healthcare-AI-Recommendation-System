@@ -1,0 +1,45 @@
+Thank you for using the HealthAI application!
+
+Follow these steps to set up and run this project on a brand new device:
+
+1) PREREQUISITES
+----------------
+Make sure you have Python (version 3.10 or newer) installed on the new device. You can download it from python.org.
+
+2) INITIAL SETUP
+----------------
+Open your command prompt (Terminal or PowerShell) and navigate inside the "medicine" project folder.
+
+3) CREATE A VIRTUAL ENVIRONMENT
+-------------------------------
+It is best practice to create a virtual environment to keep your dependencies contained. Run this command:
+    python -m venv .venv
+
+4) ACTIVATE THE VIRTUAL ENVIRONMENT
+-----------------------------------
+- On Windows (PowerShell): 
+    .\.venv\Scripts\activate
+- On Windows (Command Prompt):
+    .venv\Scripts\activate.bat
+- On Mac/Linux: 
+    source .venv/bin/activate
+
+(You should see "(.venv)" appear at the start of your terminal line once activated).
+
+5) INSTALL DEPENDENCIES
+-----------------------
+Install all the required Python libraries using the requirements file by running:
+    pip install -r requirements.txt
+
+6) RUN THE APPLICATION
+----------------------
+Start the Flask server by running:
+    python main.py
+
+7) OPEN YOUR BROWSER
+--------------------
+Once the server is running, you will see a message like "Running on http://0.0.0.0:8080". 
+Open up Google Chrome (or any web browser) and go to:
+    http://localhost:8080
+
+That's it! The platform should now be running flawlessly on the new device.

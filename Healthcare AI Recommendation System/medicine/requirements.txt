@@ -1,0 +1,8 @@
+pandas
+flask
+scikit-learn
+numpy
+google-api-python-client
+gunicorn
+requests
+feedparser
